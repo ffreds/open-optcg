@@ -198,6 +198,12 @@ const SET_SIZES: Record<
     secrets: 0,
     composition: STARTER_COMPOSITION,
   },
+  ST03: {
+    total: 17,
+    leaders: 1,
+    secrets: 0,
+    composition: STARTER_COMPOSITION,
+  },
   P: {
     total: 111,
     leaders: 4,
@@ -247,6 +253,7 @@ const IMPORTED_SETS = [
   "ST20",
   "ST01",
   "ST02",
+  "ST03",
   "P",
 ] as const;
 

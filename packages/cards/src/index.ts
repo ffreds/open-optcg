@@ -36,6 +36,7 @@ import { eb01CardRecords } from "./generated-eb01.js";
 import { prb02CardRecords } from "./generated-prb02.js";
 import { st01CardRecords } from "./generated-st01.js";
 import { st02CardRecords } from "./generated-st02.js";
+import { st03CardRecords } from "./generated-st03.js";
 import { st10CardRecords } from "./generated-st10.js";
 import { st14CardRecords } from "./generated-st14.js";
 import { st29CardRecords } from "./generated-st29.js";
@@ -319,6 +320,7 @@ export const cardRegistry = new Map<string, CardDefinition>([
   ...prb02CardRecords.map(setRecord),
   ...st01CardRecords.map(setRecord),
   ...st02CardRecords.map(setRecord),
+  ...st03CardRecords.map(setRecord),
   ...st10CardRecords.map(setRecord),
   ...st14CardRecords.map(setRecord),
   ...st29CardRecords.map(setRecord),

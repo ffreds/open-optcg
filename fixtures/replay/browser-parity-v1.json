@@ -7,8 +7,8 @@
   },
   "rules": {
     "rulesVersion": "st31-st32-st33-st34-st35-st36-1.17",
-    "cardDataHash": "d96ae03fb43fe395f4c843c4b9f69e1e07a1e4445f7cbde1158370e38de89f0e",
-    "programHash": "415278e708994cd0c60307e60d2bce5b0128a9db41f1d3cfed8480afb07263af"
+    "cardDataHash": "7cb547985a1bf97ad69e3cefde08d08cbcd996bca3445842740afa0f646fce87",
+    "programHash": "128049baea3e43f207b0fe12808fc5d3be6880c7fcfcbaf35a173ec701341da6"
   },
   "actions": [
     "r0:mulligan:keep",

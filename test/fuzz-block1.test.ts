@@ -15,7 +15,7 @@ import type { ResolvedDeck } from "@one-piece-sim/protocol";
  * game is undecided) that per-clause scenario tests cannot reach. Add a set
  * here when its cards land.
  */
-const SETS_UNDER_SOAK = ["ST01", "ST02"] as const;
+const SETS_UNDER_SOAK = ["ST01", "ST02", "ST03"] as const;
 const GAMES_PER_PAIRING = 50;
 const ACTION_CAP = 1_500;
 

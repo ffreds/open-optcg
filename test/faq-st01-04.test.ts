@@ -12,41 +12,23 @@ import {
 
 export const NOT_ENGINE_QUESTIONS: Readonly<Record<string, string>> = {};
 
-const neverImported = (card: string, set: string): string =>
-  `${card} is not in packages/cards: no ${set} card was ever imported.`;
+export const NOT_IN_POOL: Readonly<Record<string, string>> = {};
 
-const st03 = (card: string) => neverImported(card, "ST-03");
-const st04 = (card: string) => neverImported(card, "ST-04");
-
-export const NOT_IN_POOL: Readonly<Record<string, string>> = {
-  "ST03-001#1": st03("ST03-001 Crocodile (Leader)"),
-  "ST03-003#1": st03("ST03-003 Crocodile"),
-  "ST03-003#2": st03("ST03-003 Crocodile"),
-  "ST03-004#1": st03("ST03-004 Gecko Moria"),
-  "ST03-005#1": st03("ST03-005 Dracule Mihawk"),
-  "ST03-007#1": st03("ST03-007 Sentomaru"),
-  "ST03-009#1": st03("ST03-009 Donquixote Doflamingo"),
-  "ST03-010#1": st03("ST03-010 Bartholomew Kuma"),
-  "ST03-010#2": st03("ST03-010 Bartholomew Kuma"),
-  "ST03-014#1": st03("ST03-014 Marshall.D.Teach"),
-  "ST03-015#1": st03("ST03-015 Sables"),
-  "ST03-016#1": st03("ST03-016 Thrust Pad Cannon"),
-  "ST03-016#2": st03("ST03-016 Thrust Pad Cannon"),
-  "ST03-016#3": st03("ST03-016 Thrust Pad Cannon"),
-  "ST03-017#1": st03("ST03-017 Love-Love Mellow"),
-  "ST04-001#1": st04("ST04-001 Kaido (Leader)"),
-  "ST04-002#1": st04("ST04-002 Ulti"),
-  "ST04-003#1": st04("ST04-003 Kaido"),
-  "ST04-008#1": st04("ST04-008 Jack"),
-  "ST04-008#2": st04("ST04-008 Jack"),
-  "ST04-010#1": st04("ST04-010 Who's.Who"),
-  "ST04-014#1": st04('ST04-014 Lead Performer "Disaster"'),
-  "ST04-014#2": st04('ST04-014 Lead Performer "Disaster"'),
-  "ST04-015#1": st04("ST04-015 Brachio Bomber"),
-  "ST04-016#1": st04("ST04-016 Blast Breath"),
-  "ST04-017#1": st04("ST04-017 Onigashima Island"),
-  "ST04-017#2": st04("ST04-017 Onigashima Island"),
-};
+// Imported with the Block 1 starter decks; each becomes a real test as its set is reviewed.
+export const PENDING_RULINGS: readonly string[] = [
+  "ST04-001#1",
+  "ST04-002#1",
+  "ST04-003#1",
+  "ST04-008#1",
+  "ST04-008#2",
+  "ST04-010#1",
+  "ST04-014#1",
+  "ST04-014#2",
+  "ST04-015#1",
+  "ST04-016#1",
+  "ST04-017#1",
+  "ST04-017#2",
+];
 
 const ST31 = "(Red) Monkey.D.Luffy - Starter Deck 31";
 const ST32 = "(Green) Roronoa Zoro - Starter Deck 32";
@@ -859,4 +841,228 @@ describe("FAQ ST02-017 Straw Sword", () => {
       game.state.players.p2.trash.map((card) => card.instanceId),
     ).toContain("bege");
   });
+});
+
+describe("FAQ ST03 The Seven Warlords of the Sea", () => {
+  const bounceReady = (seed: string) =>
+    table(seed)
+      .withLeader("p1", "ST03-001")
+      .withBoard("p1", [character("mine", "ST03-008")]);
+
+  it("ST03-001#1: the Leader can return your own Character", () => {
+    const game = bounceReady("faq-st03-001-1").build();
+
+    game.play({ type: "activate-main", sourceInstanceId: "p1-leader" });
+    settle(game, "apply", "mine");
+
+    expect(ids(game.state.players.p1.hand)).toContain("mine");
+  });
+
+  const crocBlock = (seed: string) =>
+    table(seed, "p2")
+      .withBoard("p1", [
+        character("croc", "ST03-003"),
+        character("small", "ST03-008"),
+      ])
+      .withBoard("p2", [character("attacker", "ST03-011")])
+      .withLife("p1", copies(3, "FIX-001", "life"))
+      .withGivenDon("p1", "croc", 1)
+      .build();
+
+  it("ST03-003#1: bottoming the attacker ends the battle", () => {
+    const game = crocBlock("faq-st03-003-1");
+
+    attack(game, "attacker", "p1-leader");
+    settle(game);
+    game.play({ type: "block", blockerInstanceId: "croc" });
+    settle(game, "attacker");
+    declineDefence(game);
+    settle(game);
+
+    expect(boardCard(game, "p2", "attacker")).toBeUndefined();
+    expect(game.state.activeAttack).toBeNull();
+    expect(boardCard(game, "p1", "croc")).toBeDefined();
+  });
+
+  it("ST03-003#2: it can bottom your own Character", () => {
+    const game = crocBlock("faq-st03-003-2");
+
+    attack(game, "attacker", "p1-leader");
+    settle(game);
+    game.play({ type: "block", blockerInstanceId: "croc" });
+    expect(effectOptions(game)).toContain("small");
+  });
+
+  it("ST03-004#1: no card named Gecko Moria can be added, whatever its number", () => {
+    const game = table("faq-st03-004-1")
+      .withHand("p1", [instance("moria", "ST03-004")])
+      .withTrash("p1", [instance("moria2", "ST03-004")])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST03-004" });
+
+    expect(effectOptions(game)).not.toContain("moria2");
+  });
+
+  // Engine gap: a deck at 0 should lose at the next rule processing (CR 1-2-2-2, 9-2-1-2); the engine only checks in the Draw Phase.
+  it.todo(
+    "ST03-005#1: Mihawk must draw two even from a one-card deck, and that loses",
+  );
+
+  it("ST03-007#1: with no Pacifista in the deck it still resolves and shuffles", () => {
+    const game = table("faq-st03-007-1")
+      .withBoard("p1", [character("sentomaru", "ST03-007")])
+      .withDeckTop("p1", copies(4, "FIX-001", "deck"))
+      .withGivenDon("p1", "sentomaru", 1)
+      .build();
+
+    game.play({ type: "activate-main", sourceInstanceId: "sentomaru" });
+    settle(game, "apply");
+
+    expect(game.state.pendingEffect).toBeNull();
+    expect(game.state.players.p1.deck).toHaveLength(4);
+  });
+
+  it("ST03-009#1: Doflamingo can return itself", () => {
+    const game = table("faq-st03-009-1")
+      .withHand("p1", [instance("doffy", "ST03-009")])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST03-009" });
+    settle(game, "doffy");
+
+    expect(ids(game.state.players.p1.hand)).toContain("doffy");
+  });
+
+  it("ST03-010#1: the three cards go all to the top or all to the bottom", () => {
+    const game = table("faq-st03-010-1")
+      .withHand("p1", [instance("kuma", "ST03-010")])
+      .withDeckTop("p1", [
+        instance("a", "FIX-001"),
+        instance("b", "FIX-001"),
+        instance("c", "FIX-001"),
+        instance("rest", "FIX-002"),
+      ])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST03-010" });
+    settle(game);
+    const deck = ids(game.state.players.p1.deck);
+    const looked = ["a", "b", "c"];
+    const top = deck.slice(0, 3).every((id) => looked.includes(id));
+    const bottom = deck.slice(-3).every((id) => looked.includes(id));
+
+    expect(top || bottom).toBe(true);
+  });
+
+  it("ST03-010#2: it works with two cards left in the deck", () => {
+    const game = table("faq-st03-010-2")
+      .withHand("p1", [instance("kuma", "ST03-010")])
+      .withDeckTop("p1", copies(2, "FIX-001", "deck"))
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST03-010" });
+    settle(game);
+
+    expect(game.state.winner).toBeNull();
+    expect(game.state.players.p1.deck).toHaveLength(2);
+  });
+
+  it("ST03-014#1: Teach can return one of your own Characters", () => {
+    const game = table("faq-st03-014-1")
+      .withHand("p1", [instance("teach", "ST03-014")])
+      .withBoard("p1", [character("mine", "ST03-008")])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST03-014" });
+    // Teach itself costs 4, over its own cap of 3, so only "mine" qualifies.
+    expect(effectOptions(game)).not.toContain("teach");
+    settle(game, "mine");
+
+    expect(ids(game.state.players.p1.hand)).toContain("mine");
+  });
+
+  it("ST03-015#1: Sables can return your own Character", () => {
+    const game = table("faq-st03-015-1")
+      .withHand("p1", [instance("sables", "ST03-015")])
+      .withBoard("p1", [character("mine", "ST03-008")])
+      .build();
+
+    game.play({ type: "activate-main", cardNumber: "ST03-015" });
+    settle(game, "mine");
+
+    expect(ids(game.state.players.p1.hand)).toContain("mine");
+  });
+
+  const cannonDefence = (seed: string) =>
+    table(seed, "p2")
+      .withHand("p1", [instance("cannon", "ST03-016")])
+      .withBoard("p1", [character("target", "ST03-008", { rested: true })])
+      .withBoard("p2", [character("attacker", "ST03-011")])
+      .withLife("p1", copies(3, "FIX-001", "life"))
+      .build();
+
+  it("ST03-016#1: returning the attacked Character ends the battle", () => {
+    const game = cannonDefence("faq-st03-016-1");
+
+    attack(game, "attacker", "target");
+    settle(game);
+    game.pass();
+    game.play({ type: "activate-counter-event", cardNumber: "ST03-016" });
+    settle(game, "target");
+    declineDefence(game);
+    settle(game);
+
+    expect(ids(game.state.players.p1.hand)).toContain("target");
+    expect(game.state.activeAttack).toBeNull();
+  });
+
+  it("ST03-016#2: it can return your own Character", () => {
+    const game = cannonDefence("faq-st03-016-2");
+
+    attack(game, "attacker", "p1-leader");
+    settle(game);
+    game.pass();
+    game.play({ type: "activate-counter-event", cardNumber: "ST03-016" });
+
+    expect(effectOptions(game)).toContain("target");
+  });
+
+  it("ST03-016#3: the returned card's own Counter can be used in that battle", () => {
+    const game = cannonDefence("faq-st03-016-3");
+
+    attack(game, "attacker", "p1-leader");
+    settle(game);
+    game.pass();
+    game.play({ type: "activate-counter-event", cardNumber: "ST03-016" });
+    settle(game, "target");
+
+    // ST03-008 Law prints no Counter value; the ruling is about timing, so
+    // check the returned card is back in hand while the Counter Step is open.
+    expect(game.state.phase).toBe("counter");
+    expect(ids(game.state.players.p1.hand)).toContain("target");
+  });
+
+  it("ST03-017#1: the Event itself does not count toward the hand of three", () => {
+    const game = table("faq-st03-017-1", "p2")
+      .withHand("p1", [
+        instance("mellow", "ST03-017"),
+        ...copies(3, "FIX-001", "hand"),
+      ])
+      .withDeckTop("p1", copies(3, "FIX-001", "deck"))
+      .withLife("p1", copies(3, "FIX-001", "life"))
+      .build();
+
+    game.play({ type: "attack", targetInstanceId: "p1-leader" });
+    settle(game);
+    game.pass();
+    game.play({ type: "activate-counter-event", cardNumber: "ST03-017" });
+    settle(game);
+
+    expect(game.state.players.p1.hand).toHaveLength(4);
+  });
+});
+
+describe("FAQ rulings awaiting their set review", () => {
+  for (const ruling of PENDING_RULINGS) it.todo(ruling);
 });

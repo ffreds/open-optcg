@@ -15,20 +15,7 @@ export const NOT_ENGINE_QUESTIONS: Readonly<Record<string, string>> = {};
 export const NOT_IN_POOL: Readonly<Record<string, string>> = {};
 
 // Imported with the Block 1 starter decks; each becomes a real test as its set is reviewed.
-export const PENDING_RULINGS: readonly string[] = [
-  "ST04-001#1",
-  "ST04-002#1",
-  "ST04-003#1",
-  "ST04-008#1",
-  "ST04-008#2",
-  "ST04-010#1",
-  "ST04-014#1",
-  "ST04-014#2",
-  "ST04-015#1",
-  "ST04-016#1",
-  "ST04-017#1",
-  "ST04-017#2",
-];
+export const PENDING_RULINGS: readonly string[] = [];
 
 const ST31 = "(Red) Monkey.D.Luffy - Starter Deck 31";
 const ST32 = "(Green) Roronoa Zoro - Starter Deck 32";
@@ -1077,6 +1064,169 @@ describe("FAQ ST03 The Seven Warlords of the Sea", () => {
   });
 });
 
-describe("FAQ rulings awaiting their set review", () => {
-  for (const ruling of PENDING_RULINGS) it.todo(ruling);
+if (PENDING_RULINGS.length > 0) {
+  describe("FAQ rulings awaiting their set review", () => {
+    for (const ruling of PENDING_RULINGS) it.todo(ruling);
+  });
+}
+
+describe("FAQ ST04 Animal Kingdom Pirates", () => {
+  it("ST04-001#1: with no opponent Life the Leader can still activate; nothing happens", () => {
+    const game = table("faq-st04-001-1").withLeader("p1", "ST04-001").build();
+
+    game.play({ type: "activate-main", sourceInstanceId: "p1-leader" });
+    settle(game, "apply");
+
+    expect(game.state.winner).toBeNull();
+    expect(game.state.players.p2.trash).toHaveLength(0);
+  });
+
+  it("ST04-002#1: Ulti can be played with no Page One in hand", () => {
+    const game = table("faq-st04-002-1")
+      .withHand("p1", [instance("ulti", "ST04-002")])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST04-002" });
+    settle(game, "apply");
+
+    expect(boardCard(game, "p1", "ulti")).toBeDefined();
+  });
+
+  it("ST04-003#1: Kaido gains [Rush] with nothing to K.O.", () => {
+    const game = table("faq-st04-003-1")
+      .withHand("p1", [instance("kaido", "ST04-003")])
+      .withLife("p2", copies(3, "FIX-001", "life"))
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST04-003" });
+    settle(game, "apply");
+
+    expect(canAttackWith(game, "kaido")).toBe(true);
+  });
+
+  it("ST04-008#1: with an empty DON!! deck Jack still trashes, and nothing else happens", () => {
+    const game = table("faq-st04-008-1")
+      .withHand("p1", [
+        instance("jack", "ST04-008"),
+        instance("fodder", "FIX-001"),
+      ])
+      .build();
+    expect(game.state.players.p1.donDeck).toHaveLength(0);
+
+    game.play({ type: "play-card", cardNumber: "ST04-008" });
+    const active = game.state.players.p1.activeDon.length;
+    settle(game, "apply", "fodder");
+
+    expect(ids(game.state.players.p1.trash)).toEqual(["fodder"]);
+    expect(game.state.players.p1.activeDon).toHaveLength(active);
+  });
+
+  it("ST04-008#2: Jack can be played from an empty hand; its [On Play] cannot be paid", () => {
+    const game = table("faq-st04-008-2")
+      .withHand("p1", [instance("jack", "ST04-008")])
+      .withDonDeck("p1", 2)
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST04-008" });
+    settle(game);
+
+    expect(boardCard(game, "p1", "jack")).toBeDefined();
+    expect(game.state.players.p1.donDeck).toHaveLength(2);
+  });
+
+  it("ST04-010#1: the [Trigger] plays it even with no DON!! to return", () => {
+    const game = table("faq-st04-010-1")
+      .withBoard("p1", [character("attacker", "ST04-003")])
+      .withLife("p2", [instance("whos", "ST04-010"), instance("x", "FIX-001")])
+      .withDonDeck("p2", 10)
+      .build();
+    expect(game.state.players.p2.activeDon).toHaveLength(0);
+
+    attack(game, "attacker");
+    declineDefence(game);
+    game.play({ type: "resolve-trigger", summary: "Activate Trigger" });
+    settle(game);
+
+    expect(boardCard(game, "p2", "whos")).toBeDefined();
+    expect(game.state.players.p2.donDeck).toHaveLength(10);
+  });
+
+  it("ST04-014#1: the draw is not optional", () => {
+    const game = table("faq-st04-014-1")
+      .withDeckTop("p1", copies(4, "FIX-001", "deck"))
+      .withHand("p1", [instance("disaster", "ST04-014")])
+      .withDonDeck("p1", 2)
+      .build();
+
+    game.play({ type: "activate-main", cardNumber: "ST04-014" });
+    expect(effectOptions(game)).not.toContain("skip");
+    settle(game);
+
+    expect(game.state.players.p1.hand).toHaveLength(1);
+  });
+
+  it("ST04-014#2: it can be activated with an empty DON!! deck", () => {
+    const game = table("faq-st04-014-2")
+      .withDeckTop("p1", copies(4, "FIX-001", "deck"))
+      .withHand("p1", [instance("disaster", "ST04-014")])
+      .build();
+
+    game.play({ type: "activate-main", cardNumber: "ST04-014" });
+    settle(game);
+
+    expect(game.state.players.p1.hand).toHaveLength(1);
+  });
+
+  it("ST04-015#1: it can be activated with an empty DON!! deck", () => {
+    const game = table("faq-st04-015-1")
+      .withHand("p1", [instance("brachio", "ST04-015")])
+      .withBoard("p2", [character("victim", "ST04-004")])
+      .build();
+
+    game.play({ type: "activate-main", cardNumber: "ST04-015" });
+    settle(game, "victim");
+
+    expect(boardCard(game, "p2", "victim")).toBeUndefined();
+  });
+
+  it("ST04-016#1: it can be activated without paying DON!! -1, and then nothing happens", () => {
+    const game = table("faq-st04-016-1", "p2")
+      .withHand("p1", [instance("breath", "ST04-016")])
+      .withLife("p1", copies(3, "FIX-001", "life"))
+      .build();
+
+    game.play({ type: "attack", targetInstanceId: "p1-leader" });
+    settle(game);
+    game.pass();
+    const donDeck = game.state.players.p1.donDeck.length;
+    game.play({ type: "activate-counter-event", cardNumber: "ST04-016" });
+    settle(game, "skip");
+
+    expect(game.state.players.p1.donDeck).toHaveLength(donDeck);
+
+    expect(ids(game.state.players.p1.trash)).toContain("breath");
+    expect(game.state.activeAttack?.counterPower ?? 0).toBe(0);
+  });
+
+  it("ST04-017#1: without an Animal Kingdom Pirates Leader it rests and nothing happens", () => {
+    const game = table("faq-st04-017-1")
+      .withStage("p1", instance("island", "ST04-017"))
+      .withDonDeck("p1", 2)
+      .build();
+
+    game.play({ type: "activate-main", sourceInstanceId: "island" });
+    settle(game, "apply");
+
+    expect(game.state.players.p1.stage?.rested).toBe(true);
+    expect(game.state.players.p1.donDeck).toHaveLength(2);
+  });
+
+  it("ST04-017#2: it can be activated with an empty DON!! deck", () => {
+    const game = table("faq-st04-017-2")
+      .withLeader("p1", "ST04-001")
+      .withStage("p1", instance("island", "ST04-017"))
+      .build();
+
+    expect(activations(game, "island")).toHaveLength(1);
+  });
 });

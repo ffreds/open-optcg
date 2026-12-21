@@ -78,6 +78,8 @@ test("their hand is face up, and a phone can open it", async ({ page }) => {
   await sheet.locator(".card-detail-close").tap();
   await expect(page.locator(".hand-sheet")).toHaveCount(0);
 
-  await page.locator("#hand-toggle").tap();
-  await expect(page.locator(".hand-sheet")).toContainText("Your hand");
+  // The near seat's hand is not a sheet on a phone: it peeks up from the
+  // bottom edge instead of sitting behind a button.
+  await expect(page.locator("#hand-toggle")).toBeHidden();
+  await expect(page.locator(".phone-hand .self-hand-zone")).toBeAttached();
 });

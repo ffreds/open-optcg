@@ -42,7 +42,7 @@ test("a seat's heading is the choice of who plays it, and says what that starts"
 
   await expect(
     page.locator('.deck-column[data-seat="p1"] .seat-heading'),
-  ).toHaveText("You/AI");
+  ).toHaveText("You/AI/Claude");
   await expect(
     page.getByRole("button", { name: "Start match", exact: true }),
   ).toBeVisible();

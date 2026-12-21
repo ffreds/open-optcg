@@ -2234,20 +2234,12 @@ test("a phone draws an open decision over the cluster, not under it", async ({
 });
 
 /**
- * A phone has no room for a mat and a hand in one half, and it used to hold
- * both: the mat's cards came out a thumbnail tall and the hand a row of
- * slivers under them. The hand is off the table there now -- the mat has the
- * whole half, laid out five columns wide so the freed height becomes card
- * size -- and it comes up as a sheet from the button on the near edge. A tap
- * on a card in the sheet is a tap on the card: the sheet closes and the card's
- * own panel opens, exactly as a click on the fan does at a desktop width.
- *
- * The floors are the stylesheet's own: the sheet's card is two fifths of a
- * row, so a third of the width at least, and the phone mat's card comes out of `min(30cqh, 25.8cqw)` of a mat as wide
- * as a 390px screen -- comfortably past the 63px the six-column mat gave it,
- * which is what the 5rem floor is there to hold.
+ * A phone's hand is held the way a hand of cards is: it peeks up from the
+ * bottom edge, a swipe up or a tap lifts it, and every card fits across the
+ * screen however many there are. The board above keeps the room the hand
+ * leaves, so the mat's cards hold their size.
  */
-test("a phone lifts the hand off the table and reads it as a sheet", async ({
+test("a phone keeps the hand peeking at the bottom and lifts it on a tap", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
@@ -2257,83 +2249,64 @@ test("a phone lifts the hand off the table and reads it as a sheet", async ({
     Number.parseFloat(getComputedStyle(document.documentElement).fontSize),
   );
 
-  // Off the table on both sides: our fan is not drawn, and theirs is a count.
-  await expect(page.locator(".self-board .hand-zone")).toBeHidden();
+  // The fan is not on the table; the hand button is not drawn; theirs is a count.
+  await expect(page.locator(".self-board .hand-zone")).toHaveCount(0);
+  await expect(page.locator("#hand-toggle")).toBeHidden();
   await expect(page.locator(".opponent-hand-count")).toBeVisible();
   await expect(page.locator(".opponent-hand-count")).toContainText("5");
 
-  // The mat's cards took the room the hand left.
   const leader = await page
     .locator(".self-board .mat-leader .game-card")
     .boundingBox();
   expect(leader).not.toBeNull();
   expect(leader!.height).toBeGreaterThanOrEqual(5 * rem);
 
-  const toggle = page.locator("#hand-toggle");
-  await expect(toggle).toBeVisible();
-  await expect(toggle).toContainText("5");
-  await toggle.click();
-
-  const cards = page.locator(".hand-sheet .game-card");
+  // Peeking: only the top of the hand is on screen.
+  const hand = page.locator(".phone-hand .self-hand-zone");
+  const cards = hand.locator(".game-card");
   await expect(cards).toHaveCount(5);
-  // One row per card, the face beside its printed text; the sheet, not the
-  // page, scrolls, so the later cards may start below the fold.
-  const sheet = await page.locator(".hand-sheet").boundingBox();
-  expect(sheet).not.toBeNull();
-  expect(sheet!.y).toBeGreaterThanOrEqual(0);
-  expect(sheet!.y + sheet!.height).toBeLessThanOrEqual(844);
+  const peeking = await cards.first().boundingBox();
+  expect(peeking).not.toBeNull();
+  expect(peeking!.y + peeking!.height).toBeGreaterThan(844);
+
+  await hand.click();
+  await expect(hand).toHaveClass(/hand-peek-open/);
   const boxes = await cards.evaluateAll((nodes) =>
     nodes.map((node) => {
       const rect = node.getBoundingClientRect();
-      return {
-        width: rect.width,
-        height: rect.height,
-        x: rect.x,
-        right: rect.right,
-      };
+      return { x: rect.x, right: rect.right, bottom: rect.bottom };
     }),
   );
   for (const box of boxes) {
-    expect(box.width).toBeGreaterThanOrEqual(0.33 * 390);
-    expect(box.height).toBeGreaterThanOrEqual(11 * rem);
     expect(box.x).toBeGreaterThanOrEqual(0);
     expect(box.right).toBeLessThanOrEqual(390);
+    expect(box.bottom).toBeLessThanOrEqual(844);
   }
-  // Every card has its words beside it -- here the note that no pack is
-  // loaded, which is what the words are until one is.
-  await expect(page.locator(".hand-sheet-entry .hand-sheet-text")).toHaveCount(
-    5,
-  );
 
-  // Picking a card is what the sheet is for, so the pick closes it.
-  await cards.first().click();
-  await expect(page.locator(".hand-sheet")).toHaveCount(0);
-  await expect(page.locator(".card-action-modal")).toBeVisible();
+  // A tap on the table behind it puts it away again.
+  await page
+    .locator("#hand-peek-backdrop")
+    .click({ position: { x: 20, y: 20 } });
+  await expect(hand).not.toHaveClass(/hand-peek-open/);
 });
 
 /**
- * Playing a card is decided out of its text -- what it costs against what it
- * does -- and on a phone the text is only in the sheet. The offer sits under
- * the sentence it is read from, so the answer is where the question is, rather
- * than back on the table behind the card's own panel.
+ * A card is played on a phone by dragging it out of the lifted hand onto the
+ * board, the same gesture as at a desktop width.
  */
-test("a phone plays a card from the hand sheet, under its printed text", async ({
+test("a phone plays a card by dragging it from the hand to the board", async ({
   page,
 }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await enterMainPhase(page);
 
-  // Turn 1 is one DON!!, and the opening hand costs more than that. The button
-  // lights when the hand has a move, so the test hands the turn over until it
-  // does rather than assuming which turn that is.
-  const toggle = page.locator("#hand-toggle");
+  // Turn 1 is one DON!!, and the opening hand may cost more than that, so the
+  // test hands the turn over until a card in hand can be played.
+  const playable = page.locator(".phone-hand .draggable-source");
   const turnStatus = page.locator(".turn-status");
   const opponentNotice = page.locator(".opponent-action-modal");
   for (let turn = 0; turn < 4; turn += 1) {
-    if (
-      await toggle.evaluate((node) => node.classList.contains("hand-playable"))
-    )
-      break;
+    if ((await playable.count()) > 0) break;
     await page.getByRole("button", { name: "End turn", exact: true }).click();
     for (let action = 0; action < 30; action += 1) {
       if ((await turnStatus.textContent())?.includes("Your turn")) break;
@@ -2345,38 +2318,28 @@ test("a phone plays a card from the hand sheet, under its printed text", async (
     }
     await expect(turnStatus).toContainText("Your turn");
   }
-  await expect(toggle).toHaveClass(/hand-playable/);
+  await expect(playable.first()).toBeAttached();
 
-  await toggle.click();
-  const entry = page
-    .locator(".hand-sheet-entry")
-    .filter({
-      has: page.locator(".hand-sheet-actions .action-button.play-card"),
-    })
-    .first();
-  const play = entry.locator(".action-button.play-card").first();
-  await play.scrollIntoViewIfNeeded();
-  await expect(play).toBeVisible();
+  const hand = page.locator(".phone-hand .self-hand-zone");
+  const before = await hand.locator(".game-card").count();
+  await hand.click();
+  await expect(hand).toHaveClass(/hand-peek-open/);
 
-  // Under the words, not beside them: the offer starts below the text it was
-  // read out of.
-  const text = await entry.locator(".hand-sheet-text").boundingBox();
-  const offer = await play.boundingBox();
-  expect(text).not.toBeNull();
-  expect(offer).not.toBeNull();
-  expect(offer!.y).toBeGreaterThanOrEqual(text!.y + text!.height - 1);
-
-  const before = await page.locator(".hand-sheet .game-card").count();
-  await play.click();
-  // The card is played from the sheet itself: the sheet closes and the hand is
-  // one card shorter. Whatever the card asks for next -- here an [On Play]
-  // choice -- is asked on the board, which is why the count is read off the
-  // button rather than by opening the sheet again.
-  await expect(page.locator(".hand-sheet")).toHaveCount(0);
-  await expect(page.locator("#hand-toggle")).toHaveAttribute(
-    "aria-label",
-    new RegExp(`Show hand, ${before - 1} cards`),
+  // Picked up by its left edge, which no later card in the fan covers.
+  const card = await playable.first().boundingBox();
+  const board = await page.locator(".self-board .character-row").boundingBox();
+  expect(card).not.toBeNull();
+  expect(board).not.toBeNull();
+  await page.mouse.move(card!.x + 6, card!.y + card!.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(
+    board!.x + board!.width / 2,
+    board!.y + board!.height / 2,
+    { steps: 10 },
   );
+  await page.mouse.up();
+
+  await expect(hand.locator(".game-card")).toHaveCount(before - 1);
 });
 
 /**
@@ -2474,7 +2437,9 @@ async function matBoxes(
     if (!box) throw new Error(`NO_BOX:${selector}`);
     return { ...box, right: box.x + box.width };
   };
-  const hand = await page.locator(`.${seat}-board .hand-zone`).boundingBox();
+  // A phone draws no hand on the board: its hand peeks from the screen's edge.
+  const handZone = page.locator(`.${seat}-board .hand-zone`);
+  const hand = (await handZone.count()) ? await handZone.boundingBox() : null;
   return {
     mat: await read(".player-mat"),
     chars: await read(".character-row"),

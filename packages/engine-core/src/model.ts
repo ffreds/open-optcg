@@ -692,6 +692,8 @@ export interface GameState {
   phase: Phase;
   players: Record<PlayerId, PlayerState>;
   winner: PlayerId | null;
+  // Test positions only (test/support bareTable): skips the immediate CR 9-2-1-2 deck-out check so one interaction can be isolated on empty decks. Real games never set it.
+  deckOutCheckSuspended?: true;
   resultReason: GameResultReason | null;
   timeLimit?: {
     turns: number;

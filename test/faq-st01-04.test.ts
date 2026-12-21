@@ -904,10 +904,24 @@ describe("FAQ ST03 The Seven Warlords of the Sea", () => {
     expect(effectOptions(game)).not.toContain("moria2");
   });
 
-  // Engine gap: a deck at 0 should lose at the next rule processing (CR 1-2-2-2, 9-2-1-2); the engine only checks in the Draw Phase.
-  it.todo(
-    "ST03-005#1: Mihawk must draw two even from a one-card deck, and that loses",
-  );
+  it("ST03-005#1: Mihawk must draw two even from a one-card deck, and that loses at once", () => {
+    const game = table("faq-st03-005-1")
+      .withDeckOutRule()
+      .withBoard("p1", [character("mihawk", "ST03-005")])
+      .withDeckTop("p1", [instance("last", "FIX-001")])
+      .withDeckTop("p2", copies(5, "FIX-001", "p2-deck"))
+      .withLife("p2", copies(3, "FIX-001", "life"))
+      .withGivenDon("p1", "mihawk", 1)
+      .build();
+
+    attack(game, "mihawk");
+    settle(game);
+
+    // CR 9-2-1-2: the 0-card deck is judged at the next rule processing, mid-battle.
+    expect(game.state.players.p1.deck).toHaveLength(0);
+    expect(game.state.winner).toBe("p2");
+    expect(game.state.resultReason).toBe("deck-exhaustion");
+  });
 
   it("ST03-007#1: with no Pacifista in the deck it still resolves and shuffles", () => {
     const game = table("faq-st03-007-1")

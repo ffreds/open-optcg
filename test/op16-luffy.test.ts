@@ -26,6 +26,8 @@ function leaderScenario(): GameState {
   state.phase = "main";
   state.turn = 5;
   setTurnPlayer(state, "p1");
+  // Tests below set thin decks that would lose at once under CR 9-2-1-2.
+  state.deckOutCheckSuspended = true;
   state.players.p1.activeDon = [];
   state.players.p1.restedDon = ["don-1", "don-2", "don-3"];
   state.players.p1.board = [];

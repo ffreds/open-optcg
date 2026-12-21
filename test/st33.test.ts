@@ -64,6 +64,8 @@ function scenario(): GameState {
   state.pendingEffect = null;
   state.activeAttack = null;
   state.pendingTrigger = null;
+  // Empty decks below would lose at once under CR 9-2-1-2.
+  state.deckOutCheckSuspended = true;
   Object.assign(state.players.p1, {
     leaderCardNumber: "OP12-040",
     hand: [],

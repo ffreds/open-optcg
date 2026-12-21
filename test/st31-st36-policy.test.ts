@@ -81,6 +81,8 @@ function matchupState(activePlayer: "p1" | "p2"): GameState {
   state.activeAttack = null;
   state.pendingTrigger = null;
   state.oncePerTurn = [];
+  // Thin decks below would lose at once under CR 9-2-1-2.
+  state.deckOutCheckSuspended = true;
   for (const playerId of ["p1", "p2"] as const) {
     Object.assign(state.players[playerId], {
       hand: [],

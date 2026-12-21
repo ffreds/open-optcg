@@ -243,6 +243,8 @@ class Scenario {
       state.activeAttack = null;
       state.pendingTrigger = null;
       state.oncePerTurn = [];
+      // Empty decks would lose at once under CR 9-2-1-2; withDeckOutRule() turns the check back on.
+      state.deckOutCheckSuspended = true;
       for (const playerId of ["p1", "p2"] as const) {
         const target = state.players[playerId];
         const don = [
@@ -266,6 +268,13 @@ class Scenario {
           leaderRested: false,
         });
       }
+    });
+  }
+
+  /** Restores the immediate deck-out loss that bareTable() suspends. */
+  withDeckOutRule(): this {
+    return this.#setup((state) => {
+      delete state.deckOutCheckSuspended;
     });
   }
 

@@ -61,6 +61,8 @@ function scenario(): GameState {
   state.activeAttack = null;
   state.pendingTrigger = null;
   state.oncePerTurn = [];
+  // Empty decks below would lose at once under CR 9-2-1-2.
+  state.deckOutCheckSuspended = true;
   const p1 = state.players.p1;
   const p2 = state.players.p2;
   Object.assign(p1, {

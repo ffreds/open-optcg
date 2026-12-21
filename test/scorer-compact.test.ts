@@ -1373,7 +1373,8 @@ describe("compact scorer deck adapter", () => {
 
     const activeTensors = new Map(baseTensors);
     const w = new Float32Array(d * 4 * d);
-    for (let i = 0; i < w.length; i += 1) w[i] = ((i % 7) - 3) / 32;
+    // Large enough that the conditioning visibly moves the value whatever cards the registry holds.
+    for (let i = 0; i < w.length; i += 1) w[i] = ((i % 7) - 3) / 8;
     const b = new Float32Array(4 * d);
     for (let i = 0; i < b.length; i += 1) b[i] = ((i % 5) - 2) / 16;
     activeTensors.set("blocks.0.adaln.w", { data: w, shape: [d, 4 * d] });

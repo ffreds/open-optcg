@@ -82,6 +82,7 @@ import {
   couldAttackThisTurn,
   hasKeyword,
   survivesEmptyDeck,
+  winsOnEmptyDeck,
 } from "./board.js";
 import { EngineError } from "./errors.js";
 import {
@@ -456,6 +457,7 @@ export function applyOfferedAction(
   offerDonReturnChoice(state);
   resumeStartOfTurn(state, events);
   noteLifeDrawn(state, events);
+  settleEmptyDeckDefeat(state, events, db);
   state.revision += 1;
   state.eventSequence += events.length;
   state.events = [...history, ...events];
@@ -986,4 +988,34 @@ function hashedPosition(state: GameState): Partial<GameState> {
   const position: Partial<GameState> = { ...state };
   delete position.events;
   return position;
+}
+
+/**
+ * CR 1-2-2-2 and 9-2-1-2: a player with 0 cards in their deck has met a
+ * defeat condition and loses at the next rule processing, which CR 9-1-2
+ * resolves immediately -- not at their next Draw Phase. Leaders that survive
+ * an empty deck (OP15-021) keep their end-of-turn check in turn.ts.
+ */
+function settleEmptyDeckDefeat(
+  state: GameState,
+  events: PublicEvent[],
+  db: CardDatabase,
+): void {
+  if (state.winner !== null || state.phase === "finished") return;
+  if (state.deckOutCheckSuspended) return;
+  const decked = (["p1", "p2"] as const).filter(
+    (playerId) =>
+      state.players[playerId].deck.length === 0 &&
+      !survivesEmptyDeck(state, playerId, db),
+  );
+  if (decked.length === 0) return;
+  // Both at 0 is a CR draw; the protocol has no draw, so as in turn.ts the turn player loses.
+  const loser = decked.includes(state.turnPlayerId)
+    ? state.turnPlayerId
+    : decked[0]!;
+  const winner = winsOnEmptyDeck(state, loser, db) ? loser : opponentOf(loser);
+  state.phase = "finished";
+  state.winner = winner;
+  state.resultReason = "deck-exhaustion";
+  events.push({ type: "game-ended", winner, reason: "deck-exhaustion" });
 }

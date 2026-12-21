@@ -1917,7 +1917,7 @@ describe("P-117 Nami (Leader)", () => {
       })
       .build();
 
-    game.pass();
+    // CR 9-2-1-2: the empty deck is judged at the first rule processing, not the next Draw Phase.
     game.pass();
 
     expect(game.state.winner).toBe("p1");

@@ -1,3 +1,4 @@
+import { claudeApiKey, saveClaudeApiKey } from "../claude-key.js";
 import type { PlayerId } from "@one-piece-sim/protocol";
 import { escapeHtml } from "../card-text.js";
 import {
@@ -32,7 +33,7 @@ import * as footer from "./footer.js";
  * read back on submit.
  */
 /** Who plays a seat: the person at this screen, or an agent. */
-export type SeatPilot = "you" | "ai";
+export type SeatPilot = "you" | "ai" | "claude";
 
 export interface SetupContext {
   savedDecks: Record<string, SavedDeck>;
@@ -97,6 +98,12 @@ function browserAgent(ctx: SetupContext): ControllerKind {
   return ctx.scorerAvailable() ? "scorer" : "rules";
 }
 
+/** What drives a seat: the player, the browser's own agent, or Claude. */
+function seatController(ctx: SetupContext, pilot: SeatPilot): ControllerKind {
+  if (pilot === "claude") return "llm";
+  return pilot === "ai" ? browserAgent(ctx) : "human";
+}
+
 /** Each seat's pilot is chosen on its heading, but the match config reads
     both off the form, so each travels as a hidden field. */
 function fixedControllerField(id: string, kind: ControllerKind): string {
@@ -121,7 +128,7 @@ function renderSeatHeading(seat: PlayerId, pilot: SeatPilot): string {
     `<button class="seat-pilot-option${pilot === value ? " picked" : ""}" type="button" data-seat-pilot="${seat}" data-pilot="${value}" aria-pressed="${String(pilot === value)}" title="${escapeHtml(title)}">${escapeHtml(label)}</button>`;
   return `<p class="deck-column-label seat-heading">
     <span class="seat-pilot" role="group" aria-label="Who plays the ${side} deck">
-      ${option("you", "You", `Play the ${side} deck yourself`)}<span class="seat-pilot-slash" aria-hidden="true">/</span>${option("ai", "AI", `Let an agent play the ${side} deck`)}
+      ${option("you", "You", `Play the ${side} deck yourself`)}<span class="seat-pilot-slash" aria-hidden="true">/</span>${option("ai", "AI", `Let an agent play the ${side} deck`)}<span class="seat-pilot-slash" aria-hidden="true">/</span>${option("claude", "Claude", `Let Claude play the ${side} deck (uses your Anthropic API key)`)}
     </span>
   </p>`;
 }
@@ -151,8 +158,8 @@ export function render(ctx: SetupContext): string {
             </div>
           </div>
           ${renderHub(start)}
-          ${fixedControllerField("p1-controller", pilots.p1 === "ai" ? browserAgent(ctx) : "human")}
-          ${fixedControllerField("p2-controller", pilots.p2 === "ai" ? browserAgent(ctx) : "human")}
+          ${fixedControllerField("p1-controller", seatController(ctx, pilots.p1))}
+          ${fixedControllerField("p2-controller", seatController(ctx, pilots.p2))}
           <input type="file" id="trace-input" accept=".json,.jsonl,application/json" hidden />
         </form>
         ${landing.below ?? ""}
@@ -484,6 +491,20 @@ function submitForm(ctx: SetupContext, event: Event): void {
   startFromForm(ctx);
 }
 
+/**
+ * Claude plays through the player's own Anthropic API key. Ask for it the
+ * first time the seat is picked; it is kept in this browser only.
+ */
+function ensureClaudeKey(): boolean {
+  if (claudeApiKey()) return true;
+  const entered = window.prompt(
+    "Claude plays with your own Anthropic API key (from platform.claude.com). It is stored only in this browser and sent only to the Claude API. Each Claude move is a paid API call.\n\nPaste your API key:",
+  );
+  if (!entered?.trim()) return false;
+  saveClaudeApiKey(entered);
+  return true;
+}
+
 function startFromForm(ctx: SetupContext): void {
   const p1Deck = valueOf("p1-deck");
   const p2Deck = valueOf("p2-deck");
@@ -553,6 +574,7 @@ export function bind(ctx: SetupContext): void {
         const seat = option.dataset.seatPilot as PlayerId;
         const pilot = option.dataset.pilot as SeatPilot;
         if (ctx.seatPilots[seat] === pilot) return;
+        if (pilot === "claude" && !ensureClaudeKey()) return;
         ctx.seatPilots[seat] = pilot;
         ctx.refreshLobby();
       });

@@ -27,7 +27,8 @@
       "browser": null,
       "default": "./src/llm/clients/gemini.ts"
     },
-    "./claude": "./src/llm/clients/claude.ts"
+    "./claude": "./src/llm/clients/claude.ts",
+    "./llm-browser": "./src/llm/browser.ts"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^1.23.0",

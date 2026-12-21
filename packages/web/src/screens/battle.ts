@@ -3,6 +3,7 @@
  * AI turn loop. Factory closes over `state` and `ctx` so screen helpers share
  * the same boundary without touching globals.
  */
+import { claudeApiKey, saveClaudeApiKey } from "../claude-key.js";
 import {
   printedClauses,
   printedText,
@@ -4655,6 +4656,17 @@ export function createBattleScreen(
           ],
         seed: ctx.match.game?.config.seed,
         observation,
+        ...(controller === "llm"
+          ? {
+              apiKey: claudeApiKey() ?? undefined,
+              opponentDeckId:
+                ctx.match.game?.config[player === "p1" ? "p2Deck" : "p1Deck"],
+              opponentDeckManifest:
+                ctx.match.game?.config[
+                  player === "p1" ? "p2CustomDeck" : "p1CustomDeck"
+                ],
+            }
+          : {}),
       });
     }, delay);
   }
@@ -4666,7 +4678,17 @@ export function createBattleScreen(
       // The strip must not go on showing a game in progress once the seat
       // driving it has stopped.
       if (state.simulation) state.simulation.playing = false;
-      window.alert(`Local AI stopped: ${result.error}`);
+      if (activeController() === "llm") {
+        // A rejected key would fail every move, so forget it; picking the
+        // Claude seat again asks for a new one.
+        const badKey = /\b401\b|x-api-key|authentication/i.test(result.error);
+        if (badKey) saveClaudeApiKey("");
+        window.alert(
+          `Claude stopped: ${result.error}${badKey ? "\n\nThe saved API key was removed. Pick the Claude seat again to enter a new one." : ""}`,
+        );
+      } else {
+        window.alert(`Local AI stopped: ${result.error}`);
+      }
       renderGame();
       return;
     }

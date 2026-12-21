@@ -192,6 +192,21 @@ describe("who plays each seat", () => {
     );
   });
 
+  it("offers Claude on every seat, played by the LLM agent as one watched match", () => {
+    const html = render(withPilots("you", "claude"));
+    expect(html).toContain('data-seat-pilot="p1" data-pilot="claude"');
+    expect(html).toContain(
+      '<button class="seat-pilot-option picked" type="button" data-seat-pilot="p2" data-pilot="claude"',
+    );
+    expect(html).toContain(
+      '<input type="hidden" id="p2-controller" value="llm" />',
+    );
+    expect(html).toContain('class="hub-face hub-play" title="Start match"');
+    expect(render(withPilots("claude", "claude"))).not.toContain(
+      'id="agents-choice"',
+    );
+  });
+
   it("lets the second seat be yours too", () => {
     const html = render(withPilots("you", "you"));
     expect(html).toContain(

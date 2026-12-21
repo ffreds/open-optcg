@@ -19,6 +19,11 @@ import {
   type CompactScorerAgent,
 } from "@one-piece-sim/agents/scorer";
 import { createCompactScorerAgent } from "./compact-loader.js";
+import {
+  ClaudeChatClient,
+  LlmAgent,
+  llmMatchContext,
+} from "@one-piece-sim/agents/llm-browser";
 import { findDeckManifest, type DeckManifest } from "@one-piece-sim/decks";
 import type { GameObservation } from "@one-piece-sim/protocol";
 import type { ControllerKind } from "./controller.js";
@@ -50,6 +55,10 @@ interface ChooseRequest {
   deckManifest?: DeckManifest;
   seed: string;
   observation: GameObservation;
+  /** Claude seats only: the player's own Anthropic API key, and the deck across the table. */
+  apiKey?: string;
+  opponentDeckId?: string;
+  opponentDeckManifest?: DeckManifest;
 }
 
 type WorkerMessage = ChooseRequest | LearnedModelMessage;
@@ -74,8 +83,32 @@ function createAgent(request: ChooseRequest): Agent {
       },
     };
   }
+  if (request.controller === "llm") return createClaudeAgent(request);
   const leader = rulesSeatLeader(request.deckId, request.deckManifest);
   return leader ? new RegistryRulesAgent(leader) : new GenericRulesAgent();
+}
+
+function createClaudeAgent(request: ChooseRequest): Agent {
+  if (!request.apiKey) {
+    throw new Error(
+      "Claude needs an Anthropic API key; add one from the Claude seat.",
+    );
+  }
+  const client = new ClaudeChatClient({
+    apiKey: request.apiKey,
+    browser: true,
+  });
+  const own = request.deckManifest ?? findDeckManifest(request.deckId);
+  const opponent =
+    request.opponentDeckManifest ??
+    (request.opponentDeckId
+      ? findDeckManifest(request.opponentDeckId)
+      : undefined);
+  const context =
+    own && opponent && request.opponentDeckId
+      ? llmMatchContext(request.deckId, own, request.opponentDeckId, opponent)
+      : undefined;
+  return new LlmAgent(client, context);
 }
 
 self.addEventListener("message", (event: MessageEvent<WorkerMessage>) => {
@@ -84,10 +117,12 @@ self.addEventListener("message", (event: MessageEvent<WorkerMessage>) => {
     return;
   }
   const request = event.data;
-  const agent = agents.get(request.agentKey) ?? createAgent(request);
-  agents.set(request.agentKey, agent);
-  void agent
-    .chooseAction(request.observation)
+  void Promise.resolve()
+    .then(() => {
+      const agent = agents.get(request.agentKey) ?? createAgent(request);
+      agents.set(request.agentKey, agent);
+      return agent.chooseAction(request.observation);
+    })
     .then((action) => {
       self.postMessage({ id: request.id, actionId: action.actionId });
     })

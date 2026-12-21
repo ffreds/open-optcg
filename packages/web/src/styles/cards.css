@@ -428,3 +428,23 @@
   background: transparent;
   color: transparent;
 }
+
+/* Drag and drop: hand cards to the mat, DON!! to your cards, attackers to targets. */
+.draggable-source {
+  cursor: grab;
+}
+.draggable-source:active {
+  cursor: grabbing;
+}
+body.dragging-hand .self-board .player-mat {
+  outline: 2px dashed
+    color-mix(in srgb, var(--accent, #e07a3f) 70%, transparent);
+  outline-offset: -6px;
+}
+.player-mat.drop-hover,
+.game-card.drop-hover {
+  outline: 3px solid var(--accent, #e07a3f);
+  outline-offset: 2px;
+  box-shadow: 0 0 18px
+    color-mix(in srgb, var(--accent, #e07a3f) 60%, transparent);
+}

@@ -4331,6 +4331,7 @@ export function createBattleScreen(
         selectCard(card.dataset.card!, card.dataset.instance!);
       });
     });
+    bindDragAndDrop();
     document.querySelector("#active-don")?.addEventListener("click", () => {
       if (!ctx.match.game || activeController() !== "human") return;
       if (
@@ -4363,6 +4364,164 @@ export function createBattleScreen(
         renderGame();
       }
     });
+  }
+
+  /**
+   * Drag and drop on the board, beside the click-to-select flow it shortcuts:
+   * a hand card dropped on your mat is played, the DON!! cost area dropped on
+   * your Leader or a Character gives it one DON!!, and your Leader or a
+   * Character dropped on an opponent's card attacks it. A drop that matches
+   * more than one offer (or none) opens the card's action list instead.
+   */
+  function bindDragAndDrop(): void {
+    const game = ctx.match.game;
+    if (!game || activeController() !== "human" || boardTargeting()) return;
+    const observation = game.activeObservation;
+    if (observation.phase !== "main") return;
+    const viewer = observation.activePlayer;
+    const opponent = viewer === "p1" ? "p2" : "p1";
+    const ownInstance = (id: string) =>
+      id === `${viewer}-leader` ||
+      observation.self.board.some((card) => card.instanceId === id);
+    const playOffers = (id: string) =>
+      sourceActions(observation, id).filter(
+        (action) =>
+          action.type === "play-card" || action.type === "activate-main",
+      );
+    const handIds = new Set(
+      observation.self.hand.map((card) => card.instanceId),
+    );
+    let dragged: { kind: "hand" | "don" | "attacker"; id: string } | null =
+      null;
+
+    const startDrag = (
+      element: HTMLElement,
+      source: { kind: "hand" | "don" | "attacker"; id: string },
+    ) => {
+      element.draggable = true;
+      element.classList.add("draggable-source");
+      element.addEventListener("dragstart", (event) => {
+        dragged = source;
+        event.dataTransfer?.setData("text/plain", source.id);
+        if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
+        document.body.classList.add(`dragging-${source.kind}`);
+      });
+      element.addEventListener("dragend", () => {
+        dragged = null;
+        document.body.classList.remove(
+          "dragging-hand",
+          "dragging-don",
+          "dragging-attacker",
+        );
+        document
+          .querySelectorAll(".drop-hover")
+          .forEach((zone) => { zone.classList.remove("drop-hover"); });
+      });
+    };
+    const dropZone = (
+      element: Element,
+      accepts: (source: NonNullable<typeof dragged>) => boolean,
+      drop: (source: NonNullable<typeof dragged>) => void,
+    ) => {
+      element.addEventListener("dragover", (event) => {
+        if (!dragged || !accepts(dragged)) return;
+        event.preventDefault();
+        element.classList.add("drop-hover");
+      });
+      element.addEventListener("dragleave", () => {
+        element.classList.remove("drop-hover");
+      });
+      element.addEventListener("drop", (event) => {
+        element.classList.remove("drop-hover");
+        const source = dragged;
+        if (!source || !accepts(source)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        dragged = null;
+        drop(source);
+      });
+    };
+
+    document
+      .querySelectorAll<HTMLElement>(".self-board [data-card][data-instance]")
+      .forEach((element) => {
+        const id = element.dataset.instance!;
+        if (handIds.has(id)) {
+          if (playOffers(id).length > 0)
+            startDrag(element, { kind: "hand", id });
+        } else if (
+          ownInstance(id) &&
+          observation.legalActions.some(
+            (action) =>
+              action.type === "attack" && action.attackerInstanceId === id,
+          )
+        ) {
+          startDrag(element, { kind: "attacker", id });
+        }
+      });
+    const don = document.querySelector<HTMLElement>("#active-don");
+    if (
+      don &&
+      observation.legalActions.some((action) => action.type === "attach-don")
+    )
+      startDrag(don, { kind: "don", id: "don" });
+
+    const mat = document.querySelector(".self-board .player-mat");
+    if (mat)
+      dropZone(
+        mat,
+        (source) => source.kind === "hand",
+        (source) => {
+          const offers = playOffers(source.id);
+          const card = observation.self.hand.find(
+            (entry) => entry.instanceId === source.id,
+          );
+          if (offers.length === 1) performAction(offers[0]!.actionId);
+          else if (card) selectCard(card.cardNumber, card.instanceId);
+        },
+      );
+    document
+      .querySelectorAll<HTMLElement>("[data-card][data-instance]")
+      .forEach((element) => {
+        const id = element.dataset.instance!;
+        if (handIds.has(id)) return;
+        if (ownInstance(id)) {
+          dropZone(
+            element,
+            (source) =>
+              source.kind === "don" &&
+              observation.legalActions.some(
+                (action) =>
+                  action.type === "attach-don" &&
+                  action.targetInstanceId === id,
+              ),
+            () => {
+              state.donAttachCount = 1;
+              performDonAttachments(id);
+            },
+          );
+        } else if (
+          id === `${opponent}-leader` ||
+          observation.opponent.board.some((card) => card.instanceId === id)
+        ) {
+          const attack = (attacker: string) =>
+            observation.legalActions.find(
+              (action) =>
+                action.type === "attack" &&
+                action.attackerInstanceId === attacker &&
+                action.targetInstanceId === id,
+            );
+          dropZone(
+            element,
+            (source) =>
+              source.kind === "attacker" && Boolean(attack(source.id)),
+            (source) => {
+              const action = attack(source.id);
+              if (action) performAction(action.actionId);
+            },
+          );
+        }
+      });
   }
 
   function selectCard(cardNumber: string, instanceId: string): void {

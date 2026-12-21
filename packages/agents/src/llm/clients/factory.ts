@@ -3,6 +3,7 @@ import {
   STRUCTURED_OUTPUT_MODES,
   type StructuredOutputMode,
 } from "./chat-completions.js";
+import { ClaudeChatClient } from "./claude.js";
 import { GeminiChatClient } from "./gemini.js";
 import { OpenAiChatClient } from "./openai.js";
 import { OtariChatClient } from "./otari.js";
@@ -18,6 +19,7 @@ export interface ChatClientEnv {
   GEMINI_THINKING_BUDGET?: string | undefined;
   OPENAI_API_KEY?: string | undefined;
   GEMINI_API_KEY?: string | undefined;
+  ANTHROPIC_API_KEY?: string | undefined;
   OTARI_AI_TOKEN?: string | undefined;
   GATEWAY_API_BASE?: string | undefined;
   GATEWAY_API_KEY?: string | undefined;
@@ -54,6 +56,19 @@ function structuredOutputMode(value: string | undefined): {
 export function createChatClient(options: ChatClientOptions): LlmChatClient {
   const env = options.env ?? process.env;
   const provider = env.LLM_PROVIDER?.toLowerCase();
+  if (
+    provider === "anthropic" ||
+    (provider === undefined &&
+      options.model.startsWith("claude-") &&
+      Boolean(options.credential ?? env.ANTHROPIC_API_KEY))
+  ) {
+    // Without a key, the Anthropic SDK falls back to ANTHROPIC_AUTH_TOKEN or an `ant auth login` profile.
+    const apiKey = options.credential ?? env.ANTHROPIC_API_KEY;
+    return new ClaudeChatClient({
+      model: options.model,
+      ...(apiKey ? { apiKey } : {}),
+    });
+  }
   const platformToken = options.credential?.startsWith("tk_")
     ? options.credential
     : env.OTARI_AI_TOKEN;

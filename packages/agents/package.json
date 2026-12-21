@@ -26,9 +26,11 @@
     "./gemini": {
       "browser": null,
       "default": "./src/llm/clients/gemini.ts"
-    }
+    },
+    "./claude": "./src/llm/clients/claude.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.23.0",
     "@mozilla-ai/otari": "^0.6.0",
     "@one-piece-sim/cards": "workspace:*",
     "@one-piece-sim/decks": "workspace:*",

@@ -164,6 +164,8 @@ export interface ActiveAttack {
   blockersDisabled?: boolean;
   // Set by a partial blocker ban: [Blocker] Characters at or above this power cannot block this battle.
   blockersDisabledMinPower?: number;
+  // [Blocker] Characters at or below this power cannot block this battle (OP01-120 Shanks).
+  blockersDisabledMaxPower?: number;
   // Snapshot at attack declaration for [On Your Opponent's Attack] [DON!! xN] checks; mid-attack DON!! grants don't enable them (OP15-012 Q5).
   defenderLeaderDonAtDeclaration?: number;
   koReplacementOffered?: boolean;

@@ -413,6 +413,17 @@ const communityDecks: Array<{
     cardlistFiles: ["cardlist-op04.html"],
     cardNumbers: ["OP04-077", "OP04-083", "OP04-096"],
   },
+  {
+    // Block 1 card numbers still legal in Standard: Super Parallel Rare numbers and
+    // Block 4 re-designations (en.onepiece-cardgame.com/news/blockicon-card.html, 2026-11-20).
+    id: "Standard-legal Block 1 cards",
+    cardlistFiles: [
+      "cardlist-op01.html",
+      "cardlist-op02.html",
+      "cardlist-op03.html",
+    ],
+    cardNumbers: ["OP01-039", "OP01-120", "OP02-005", "OP03-044", "OP03-122"],
+  },
 ];
 
 const textPack: Record<string, ReturnType<typeof textPackEntry>> = {};
@@ -926,6 +937,10 @@ for (const series of setSeries) {
   }
 }
 
+// Older Bandai card lists spell some types differently from current printings; keep one spelling so type checks match.
+const TYPE_SPELLINGS: Readonly<Record<string, string>> = { Smile: "SMILE" };
+const canonicalType = (type: string) => TYPE_SPELLINGS[type] ?? type;
+
 const parsedRecord = (
   card: OfficialCard,
   sourceMatch: boolean,
@@ -938,7 +953,7 @@ const parsedRecord = (
   power: card.power,
   counter: card.counter,
   colors: card.color,
-  types: card.types,
+  types: card.types.map(canonicalType),
   attribute: card.attribute,
   effect: card.effect,
   trigger: card.trigger,

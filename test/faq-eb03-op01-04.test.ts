@@ -611,6 +611,28 @@ describe("FAQ OP-01", () => {
     });
   });
 
+  describe("OP01-039 Killer", () => {
+    it('OP01-039#1: Killer counts itself toward "3 or more Characters"', () => {
+      const game = theirTurn("faq-op01-039-1")
+        .withBoard("p1", [
+          character("killer", "OP01-039"),
+          character("a", "FIX-001"),
+          character("b", "FIX-001"),
+        ])
+        .withBoard("p2", [character("attacker", "OP06-007")])
+        .withGivenDon("p1", "killer", 1)
+        .withDeckTop("p1", copies(3, "FIX-001", "deck"))
+        .withLife("p1", copies(2, "FIX-001", "life"))
+        .build();
+
+      attack(game, "attacker", "p1-leader");
+      game.play({ type: "block", blockerInstanceId: "killer" });
+      settle(game);
+
+      expect(game.state.players.p1.hand).toHaveLength(1);
+    });
+  });
+
   describe("OP01-055 You Can Be My Samurai!!", () => {
     it("OP01-055#1: Characters played this turn can be rested to pay", () => {
       const game = table("faq-op01-055-1")
@@ -728,6 +750,24 @@ describe("FAQ OP-02", () => {
 });
 
 describe("FAQ OP-03", () => {
+  it("OP03-122#1: Sogeking may return nothing and still draws 2 and trashes 2", () => {
+    const game = table("faq-op03-122-1")
+      .withHand("p1", [instance("sogeking", "OP03-122")])
+      .withBoard("p2", [character("target", "FIX-001")])
+      .withDeckTop("p1", copies(3, "FIX-001", "deck"))
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "OP03-122" });
+    const skip = effectOptions(game).find((id) => id !== "target");
+    if (skip === undefined) throw new Error("no way to return nothing");
+    game.play({ type: "resolve-effect", optionId: skip });
+    settle(game);
+
+    expect(game.state.players.p2.board).toHaveLength(1);
+    expect(game.state.players.p1.hand).toHaveLength(0);
+    expect(game.state.players.p1.trash).toHaveLength(2);
+  });
+
   it("OP03-072#1: the [Counter] can be played with the trash declined, giving no power", () => {
     const game = counterStep("faq-op03-072-1", "OP03-072");
     declineTheTrash(game);

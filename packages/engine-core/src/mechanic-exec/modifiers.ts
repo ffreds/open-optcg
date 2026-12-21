@@ -301,7 +301,13 @@ export const modifiersHandlers: {
     const { state } = ctx;
 
     if (!state.activeAttack) return null;
-    if (effect.minPower === undefined) {
+    if (effect.maxPower !== undefined) {
+      const current = state.activeAttack.blockersDisabledMaxPower;
+      state.activeAttack.blockersDisabledMaxPower =
+        current === undefined
+          ? effect.maxPower
+          : Math.max(current, effect.maxPower);
+    } else if (effect.minPower === undefined) {
       state.activeAttack.blockersDisabled = true;
     } else {
       const current = state.activeAttack.blockersDisabledMinPower;

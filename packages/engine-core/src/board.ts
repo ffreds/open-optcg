@@ -20,7 +20,12 @@ import {
   type BattleParticipant,
   type MechanicEffect,
 } from "./mechanics.js";
-import { boardOwner, currentPower, effectiveCost } from "./queries.js";
+import {
+  boardOwner,
+  currentPower,
+  donPowerApplies,
+  effectiveCost,
+} from "./queries.js";
 import type { BoardCard, CardInstance, GameState } from "./model.js";
 
 export const opponentOf = (playerId: PlayerId): PlayerId =>
@@ -442,13 +447,19 @@ export function canBlock(
   // Checked here rather than in hasKeyword: Kuzan disables activating [Blocker] without removing the keyword for UI or keyword checks.
   if ((card.blockerDisabledUntilTurn ?? -1) >= state.turn) return false;
   if (state.activeAttack?.blockersDisabled === true) return false;
+  // Given DON!! adds power only on its owner's turn, and a Blocker never acts on its own turn (CR 6-5-5-2).
+  const power = () =>
+    currentPower(
+      state,
+      playerId,
+      card.instanceId,
+      donPowerApplies(state, playerId),
+      db,
+    );
   const minPower = state.activeAttack?.blockersDisabledMinPower;
-  if (
-    minPower !== undefined &&
-    currentPower(state, playerId, card.instanceId, true, db) >= minPower
-  ) {
-    return false;
-  }
+  if (minPower !== undefined && power() >= minPower) return false;
+  const maxPower = state.activeAttack?.blockersDisabledMaxPower;
+  if (maxPower !== undefined && power() <= maxPower) return false;
   return hasKeyword(state, playerId, card.instanceId, "Blocker", db);
 }
 

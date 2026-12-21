@@ -198,6 +198,7 @@ import { op03Mechanics } from "./op03.js";
 import { st23Mechanics } from "./st23.js";
 import { st01Mechanics } from "./st01.js";
 import { op02Mechanics } from "./op02.js";
+import { block1StandardMechanics } from "./block1-standard.js";
 import { st02Mechanics } from "./st02.js";
 import { st03Mechanics } from "./st03.js";
 import { st04Mechanics } from "./st04.js";
@@ -270,6 +271,7 @@ const registries = mergeSetMechanics([
   { name: "st23", mechanics: st23Mechanics },
   { name: "st01", mechanics: st01Mechanics },
   { name: "op02", mechanics: op02Mechanics },
+  { name: "block1-standard", mechanics: block1StandardMechanics },
   { name: "st02", mechanics: st02Mechanics },
   { name: "st03", mechanics: st03Mechanics },
   { name: "st04", mechanics: st04Mechanics },

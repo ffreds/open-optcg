@@ -108,6 +108,11 @@ export interface BattleState {
    */
   handOpen: "self" | "opponent" | null;
   /**
+   * On a phone, whether the player's own hand is lifted up from the bottom
+   * edge (swiped up) or only peeking. Meaningless at desktop widths.
+   */
+  handPeekOpen: boolean;
+  /**
    * The history entry whose Reset button is waiting on a confirmation.
    *
    * It carries the entry's own words and how many entries come after it, not
@@ -229,6 +234,7 @@ export function initialBattleState(): BattleState {
     historyPinnedToLatest: true,
     historyScroll: 0,
     handOpen: null,
+    handPeekOpen: false,
     pendingRewind: null,
     battleNotice: null,
     lookNotice: null,

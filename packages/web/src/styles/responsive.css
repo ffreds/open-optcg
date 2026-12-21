@@ -617,3 +617,124 @@
     white-space: normal;
   }
 }
+
+/* ---------------------------------------------------------------------------
+   A phone's own hand: it peeks up from the bottom edge, a swipe up lifts it,
+   and the cards share the screen's width however many there are
+   (bindHandPeek in screens/battle.ts). It replaces the hand button and the
+   hand sheet for the player's own hand.
+   ------------------------------------------------------------------------ */
+.hand-peek-grip,
+.hand-peek-backdrop {
+  display: none;
+}
+@media (max-width: 760px) {
+  #hand-toggle {
+    display: none;
+  }
+  .game-shell {
+    --peek-card-w: min(30vw, 9rem);
+    --peek-card-h: calc(var(--peek-card-w) * 1.4);
+    --peek-visible: calc(var(--peek-card-h) * 0.36);
+  }
+  .table {
+    padding-bottom: var(--peek-visible);
+  }
+  .phone-hand .self-hand-zone {
+    display: block;
+    position: fixed;
+    z-index: 60;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100vw;
+    height: calc(var(--peek-card-h) + 1.6rem);
+    padding: 1rem 3vw 0.6rem;
+    transform: translateY(calc(100% - var(--peek-visible) - 0.9rem));
+    transition: transform 180ms ease-out;
+    touch-action: none;
+  }
+  .phone-hand .self-hand-zone.hand-peek-open {
+    transform: translateY(0);
+    height: calc(var(--peek-card-h) * 1.35 + 2rem);
+  }
+  .self-hand-zone::before {
+    inset: 0;
+    border-radius: 1rem 1rem 0 0;
+    background: rgb(14 13 16 / 88%);
+    box-shadow: 0 -6px 24px rgb(0 0 0 / 45%);
+  }
+  .hand-peek-grip {
+    display: block;
+    width: 2.6rem;
+    height: 0.3rem;
+    margin: -0.6rem auto 0.4rem;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 45%);
+  }
+  .self-hand-zone .hand-cards {
+    height: auto;
+    padding: 0;
+    flex-direction: row;
+    justify-content: center;
+    align-items: end;
+  }
+  .self-hand-zone .hand-row {
+    display: contents;
+  }
+  .self-hand-zone .hand-row .game-card {
+    --w: var(--peek-card-w);
+    height: calc(var(--w) * 1.4);
+    width: var(--w);
+    margin-left: calc(
+      min(var(--w) * 0.7, (94vw - var(--w)) / max(var(--hand-count) - 1, 1)) -
+        var(--w)
+    );
+    transform: none;
+  }
+  .self-hand-zone.hand-peek-open .hand-row .game-card {
+    --w: calc(var(--peek-card-w) * 1.35);
+  }
+  .self-hand-zone .hand-row .game-card:first-child {
+    margin-left: 0;
+  }
+  .self-hand-zone .hand-row .game-card:hover,
+  .self-hand-zone .hand-row .game-card.selected-source {
+    transform: none;
+  }
+  .self-hand-zone.hand-peek-open .hand-row .game-card:active {
+    z-index: 20;
+    transform: translateY(-0.8rem);
+  }
+  .hand-peek-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 59;
+    background: rgb(0 0 0 / 35%);
+  }
+  .phase-mulligan .self-hand-zone {
+    visibility: hidden;
+  }
+}
+
+/* A card held under a finger, shown large over the table (bindTouchZoom). */
+.touch-card-zoom {
+  position: fixed;
+  z-index: 1100;
+  inset: 0;
+  display: grid;
+  place-items: start center;
+  padding-top: 6vh;
+  pointer-events: none;
+  background: rgb(0 0 0 / 45%);
+}
+.touch-card-zoom > .game-card {
+  height: min(68vh, 120vw);
+  width: auto;
+  max-height: none;
+  aspect-ratio: 5 / 7;
+  margin: 0;
+  transform: none;
+  box-shadow: 0 16px 40px rgb(0 0 0 / 55%);
+}

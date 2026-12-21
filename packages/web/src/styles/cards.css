@@ -458,3 +458,34 @@ body.dragging-hand .self-board .player-mat {
   transform: scale(1.05);
   box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
 }
+
+/* Given DON!! tucked under a Leader or Character (withTuckedDon in
+   screens/battle.ts): the slot is the card's, and the DON!! cards sit behind
+   it, each peeking out further below. */
+.don-tuck {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  place-items: center;
+  height: min(var(--card-h), 100%);
+  aspect-ratio: 0.71;
+}
+.character-row > .don-tuck > .game-card,
+.mat-leader > .don-tuck > .game-card,
+.don-tuck > .game-card {
+  z-index: 1;
+  height: 100%;
+}
+.don-tuck > .tucked-don {
+  position: absolute;
+  z-index: 0;
+  top: 0;
+  left: 50%;
+  height: 100%;
+  aspect-ratio: 0.71;
+  transform: translate(
+    calc(-50% + var(--tuck) * 7%),
+    calc(8% + var(--tuck) * 8%)
+  );
+  pointer-events: none;
+}

@@ -482,6 +482,22 @@ for (const deck of communityDecks) {
 
 const setSeries = [
   {
+    id: "ST01",
+    files: ["cardlist-st01.html"],
+    prefix: "ST01-",
+    expected: 17,
+    output: "generated-st01.ts",
+    binding: "st01CardRecords",
+  },
+  {
+    id: "ST02",
+    files: ["cardlist-st02.html"],
+    prefix: "ST02-",
+    expected: 17,
+    output: "generated-st02.ts",
+    binding: "st02CardRecords",
+  },
+  {
     id: "OP05",
     files: ["cardlist-op05.html"],
     prefix: "OP05-",
@@ -746,7 +762,7 @@ const setSeries = [
       "cardlist-other.html",
     ],
     prefix: "P-",
-    expected: 109,
+    expected: 111,
     output: "generated-p.ts",
     binding: "pCardRecords",
   },

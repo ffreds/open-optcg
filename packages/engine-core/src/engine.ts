@@ -88,6 +88,7 @@ import {
   settleDoubleAttackDamage,
   settleEffectDamage,
   clearBattleScopedPower,
+  settleStandAfterBattle,
   handOverPendingEffect,
 } from "./pending.js";
 import { offerDonReturnChoice, resumeStartOfTurn } from "./turn.js";
@@ -444,6 +445,7 @@ export function applyOfferedAction(
   settleEffectDamage(state, events);
   endBattleIfTargetLeftField(state);
   clearBattleScopedPower(state);
+  settleStandAfterBattle(state);
   releaseDamageReactions(state);
   const pendingBeforeDrain = state.pendingEffect;
   events.push(...drainPendingContinuations(state, db));

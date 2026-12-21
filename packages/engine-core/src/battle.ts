@@ -11,6 +11,7 @@ import {
   getMechanicSignalInvocations,
   getOnOpponentAttackProgram,
   getWhenAttackingMechanicProgram,
+  getCharacterBattleStand,
 } from "./card-mechanics.js";
 import { rosinanteLifeProtectionAvailable } from "./removal.js";
 import { registeredReplacementOptions } from "./mechanics-replacements.js";
@@ -722,6 +723,7 @@ export function resolveBattle(
       leaderBattledCharacterKey(state.turn, attack.attackerPlayerId),
     );
   }
+  noteCharacterBattleStand(state, attack);
   const defender = state.players[attack.defenderPlayerId];
   const defense =
     currentPower(
@@ -1012,4 +1014,27 @@ export function resolveBattle(
   }
   events.push(...bankDamagedLifeCard(state, attack.defenderPlayerId, life, db));
   resumeMainAfterBattle(state);
+}
+
+// Reaching the Damage Step's power comparison is what "battles your opponent's Character" means for the stand-after-battle cards.
+function noteCharacterBattleStand(
+  state: GameState,
+  attack: ActiveAttack,
+): void {
+  if (attack.targetInstanceId === leaderInstanceId(attack.defenderPlayerId))
+    return;
+  const attacker = state.players[attack.attackerPlayerId].board.find(
+    (card) => card.instanceId === attack.attackerInstanceId,
+  );
+  if (!attacker) return;
+  const stand = getCharacterBattleStand(attacker.cardNumber);
+  if (!stand) return;
+  if ((attacker.attachedDon?.length ?? 0) < stand.minAttachedDon) return;
+  const key = `battle-stand:${state.turn}:${attacker.instanceId}`;
+  if (state.oncePerTurn.includes(key)) return;
+  state.oncePerTurn.push(key);
+  state.standAfterBattle = {
+    playerId: attack.attackerPlayerId,
+    instanceId: attacker.instanceId,
+  };
 }

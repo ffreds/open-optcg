@@ -442,6 +442,13 @@ export function canBlock(
   // Checked here rather than in hasKeyword: Kuzan disables activating [Blocker] without removing the keyword for UI or keyword checks.
   if ((card.blockerDisabledUntilTurn ?? -1) >= state.turn) return false;
   if (state.activeAttack?.blockersDisabled === true) return false;
+  const minPower = state.activeAttack?.blockersDisabledMinPower;
+  if (
+    minPower !== undefined &&
+    currentPower(state, playerId, card.instanceId, true, db) >= minPower
+  ) {
+    return false;
+  }
   return hasKeyword(state, playerId, card.instanceId, "Blocker", db);
 }
 

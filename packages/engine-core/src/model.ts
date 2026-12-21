@@ -162,6 +162,8 @@ export interface ActiveAttack {
   battleAttackBonus: number;
   counterPower: number;
   blockersDisabled?: boolean;
+  // Set by a partial blocker ban: [Blocker] Characters at or above this power cannot block this battle.
+  blockersDisabledMinPower?: number;
   // Snapshot at attack declaration for [On Your Opponent's Attack] [DON!! xN] checks; mid-attack DON!! grants don't enable them (OP15-012 Q5).
   defenderLeaderDonAtDeclaration?: number;
   koReplacementOffered?: boolean;
@@ -663,6 +665,8 @@ export function retargetAttack(
 }
 
 export interface GameState {
+  // A Character that stands at the end of its battle (ST02-010); settled once the battle and its On K.O. effects are over.
+  standAfterBattle?: { playerId: PlayerId; instanceId: string };
   // Kept on GameState (not activeAttack) and settled in applyAction once pendingTrigger clears so [Double Attack] points don't collide.
   pendingBattleDamage?: {
     playerId: PlayerId;

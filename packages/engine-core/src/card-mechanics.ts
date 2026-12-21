@@ -55,6 +55,10 @@ import {
 } from "./mechanics/index.js";
 import { cloneGameData } from "./clone.js";
 import { REACTION_RULES, type ReactionRule } from "./reaction-rules.js";
+import {
+  st02CharacterBattleStands,
+  type CharacterBattleStand,
+} from "./mechanics/st02.js";
 import type {
   ActivateMainProgram,
   CounterEventProgram,
@@ -232,6 +236,7 @@ export function mechanicProgramCards(): ReadonlySet<string> {
     ...replacementPrograms.keys(),
     ...damageReplacementPrograms.keys(),
     ...REACTION_RULES.map((rule) => rule.cardNumber),
+    ...st02CharacterBattleStands.keys(),
   ]);
 }
 
@@ -1158,4 +1163,10 @@ function printedSpelling(
   return printed.includes("[On Opponent's Attack]")
     ? "[On Opponent's Attack]"
     : marker;
+}
+
+export function getCharacterBattleStand(
+  cardNumber: string,
+): CharacterBattleStand | undefined {
+  return st02CharacterBattleStands.get(cardNumber);
 }

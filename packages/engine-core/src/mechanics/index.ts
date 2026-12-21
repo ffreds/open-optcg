@@ -191,6 +191,8 @@ import { st27StaticAbilities } from "./st27-static.js";
 import { st29StaticAbilities } from "./st29-static.js";
 import { st14RemovalImmunities, st14StaticAbilities } from "./st14-static.js";
 import { st10StaticAbilities } from "./st10-static.js";
+import { st01StaticAbilities } from "./st01-static.js";
+import { st02StaticAbilities } from "./st02-static.js";
 import { st18Mechanics } from "./st18.js";
 import { op03Mechanics } from "./op03.js";
 import { st23Mechanics } from "./st23.js";
@@ -507,6 +509,8 @@ registerStaticAbilities([
   ...st29StaticAbilities,
   ...st14StaticAbilities,
   ...st10StaticAbilities,
+  ...st01StaticAbilities,
+  ...st02StaticAbilities,
 ]);
 // Registration order determines the order one player's reactions to the same signal are offered.
 registerReactionRules([

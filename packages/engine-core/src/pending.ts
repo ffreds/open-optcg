@@ -229,3 +229,15 @@ function clearBattleScopedBasePower(state: GameState): void {
     }
   }
 }
+
+// End of battle for ST02-010-style cards: after the battle and any On K.O. it raised have resolved.
+export function settleStandAfterBattle(state: GameState): void {
+  const stand = state.standAfterBattle;
+  if (!stand || state.activeAttack || state.pendingEffect) return;
+  delete state.standAfterBattle;
+  if (state.phase === "finished") return;
+  const card = state.players[stand.playerId].board.find(
+    (candidate) => candidate.instanceId === stand.instanceId,
+  );
+  if (card) card.rested = false;
+}

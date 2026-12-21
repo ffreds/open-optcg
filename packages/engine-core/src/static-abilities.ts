@@ -40,6 +40,8 @@ export interface StaticAbility {
     | "opponent-stage-aura";
   // Read by card-support tests for continuous rows implementing timed clauses (e.g. OP16-055 applies only while attack is open).
   implementsClause?: "[When Attacking]";
+  // Board auras only: a copy on the field projects the aura only while its own state satisfies this (e.g. ST02-014 rested with DON!! x1).
+  sourceActive?: (state: GameState, source: BoardCard) => boolean;
   power?: PowerLayer;
   // Per Bandai OP-17 Q&A, scope: "self" cost layers apply only on the controller's field (not hand/trash/deck) unless costZone is set.
   cost?: (context: AbilityContext) => number;
@@ -414,7 +416,8 @@ function boardAuraCopies(aura: StaticAbility, context: AbilityContext): number {
   return board.filter(
     (card) =>
       card.cardNumber === aura.cardNumber &&
-      !effectsNegated(state, card.instanceId),
+      !effectsNegated(state, card.instanceId) &&
+      (aura.sourceActive?.(state, card) ?? true),
   ).length;
 }
 

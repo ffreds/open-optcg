@@ -2,11 +2,61 @@ import { SOURCE_BINDING } from "../mechanics.js";
 import { type SetMechanics } from "./registry.js";
 import { buffOwnCardForTurn } from "./op07-shared.js";
 import { powerDebuff } from "./op08-shared.js";
-import { payFromHand, restCostAtMost } from "./shared.js";
+import { lookAndAdd, payFromHand, restCostAtMost } from "./shared.js";
 import { silenceBlockers, sortFiveDeep } from "./promo-shared.js";
 
 export const promoOnPlayMechanics: SetMechanics = {
   onPlay: [
+    [
+      "P-157",
+      {
+        effect: {
+          kind: "optional",
+          effect: payFromHand(
+            { player: "self", zone: "hand" },
+            "p157-cost",
+            1,
+            {
+              kind: "choose",
+              selector: {
+                player: "self",
+                zone: "trash",
+                category: "character",
+                type: "Elbaph",
+                maxCost: 4,
+              },
+              bind: "p157-play",
+              min: 0,
+              max: 1,
+              effect: { kind: "play", binding: "p157-play" },
+            },
+          ),
+        },
+      },
+    ],
+    [
+      "P-162",
+      {
+        effect: {
+          kind: "sequence",
+          effects: [
+            lookAndAdd(5, "p162-look", { type: "Alabasta" }).effect,
+            {
+              kind: "choose",
+              selector: { player: "self", zone: "hand" },
+              bind: "p162-trash",
+              min: 1,
+              max: 1,
+              effect: {
+                kind: "move",
+                binding: "p162-trash",
+                to: { player: "self", zone: "trash" },
+              },
+            },
+          ],
+        },
+      },
+    ],
     ["P-063", { effect: restCostAtMost(1, "p063-rest") }],
     [
       "P-075",

@@ -11,7 +11,7 @@ const STARTER_COMPOSITION = { C: 14, SR: 2 };
 const ST13_COMPOSITION = { C: 11, R: 1, SR: 4 };
 const SUPPLEMENT_COMPOSITION = { C: 3, SR: 2 };
 const ST11_COMPOSITION = { C: 2, SR: 2 };
-const PROMO_COMPOSITION = { P: 108, L: 1 };
+const PROMO_COMPOSITION = { P: 110, L: 1 };
 const SET_SIZES: Record<
   string,
   {
@@ -186,8 +186,20 @@ const SET_SIZES: Record<
     secrets: 0,
     composition: SUPPLEMENT_COMPOSITION,
   },
+  ST01: {
+    total: 17,
+    leaders: 1,
+    secrets: 0,
+    composition: STARTER_COMPOSITION,
+  },
+  ST02: {
+    total: 17,
+    leaders: 1,
+    secrets: 0,
+    composition: STARTER_COMPOSITION,
+  },
   P: {
-    total: 109,
+    total: 111,
     leaders: 4,
     secrets: 0,
     composition: PROMO_COMPOSITION,
@@ -233,6 +245,8 @@ const IMPORTED_SETS = [
   "ST17",
   "ST19",
   "ST20",
+  "ST01",
+  "ST02",
   "P",
 ] as const;
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { hasCardName } from "@one-piece-sim/cards";
 import {
   currentPower,
   effectiveCost,
@@ -2149,5 +2150,84 @@ describe("the five identities printed only on the PRB-02 page", () => {
 
       expect(game.state.players.p1.hand).toHaveLength(handBefore);
     });
+  });
+});
+
+describe("P-157 Monkey.D.Luffy", () => {
+  covers("P-157", "[On Play]");
+
+  it("trashes a card to play a cost-4-or-less Elbaph Character from trash", () => {
+    const game = table("p-157-revive")
+      .withHand("p1", [
+        instance("luffy", "P-157"),
+        instance("fodder", "FIX-001"),
+      ])
+      .withTrash("p1", [
+        instance("elbaph", "OP17-080"),
+        instance("plain", "FIX-001"),
+      ])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "P-157" });
+    applyOptional(game);
+    game.play({ type: "resolve-effect", optionId: "fodder" });
+    expect(effectOptions(game.state)).not.toContain("plain");
+    game.play({ type: "resolve-effect", optionId: "elbaph" });
+    settle(game);
+
+    expect(boardNumbers(game, "p1")).toContain("OP17-080");
+    expect(
+      game.state.players.p1.trash.map((card) => card.instanceId),
+    ).toContain("fodder");
+  });
+
+  it("can be declined, keeping the hand", () => {
+    const game = table("p-157-decline")
+      .withHand("p1", [
+        instance("luffy", "P-157"),
+        instance("fodder", "FIX-001"),
+      ])
+      .withTrash("p1", [instance("elbaph", "OP17-080")])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "P-157" });
+    if (effectOptions(game.state).includes("skip")) {
+      game.play({ type: "resolve-effect", optionId: "skip" });
+    }
+    settle(game);
+
+    expect(game.state.players.p1.hand.map((card) => card.instanceId)).toContain(
+      "fodder",
+    );
+    expect(boardNumbers(game, "p1")).not.toContain("OP17-080");
+  });
+});
+
+describe("P-162 Mr.Prince", () => {
+  covers("P-162", "[On Play]", "static");
+
+  it("is also named Sanji", () => {
+    expect(hasCardName("P-162", "Sanji")).toBe(true);
+  });
+
+  it("adds an Alabasta card from the top five, then trashes a card", () => {
+    const game = table("p-162-dig")
+      .withHand("p1", [instance("prince", "P-162")])
+      .withDeckTop("p1", [instance("alabasta", "OP05-009")])
+      .build();
+    const trash = game.state.players.p1.trash.length;
+
+    game.play({ type: "play-card", cardNumber: "P-162" });
+    game.play({ type: "resolve-effect", optionId: "alabasta" });
+    while (game.state.pendingEffect) {
+      const options = effectOptions(game.state);
+      game.play({
+        type: "resolve-effect",
+        optionId: options.includes("alabasta") ? "alabasta" : options[0]!,
+      });
+    }
+
+    expect(game.state.players.p1.trash).toHaveLength(trash + 1);
+    expect(game.state.players.p1.trash.at(-1)?.instanceId).toBe("alabasta");
   });
 });

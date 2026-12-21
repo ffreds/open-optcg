@@ -6,19 +6,19 @@
       "url": "https://en.onepiece-cardgame.com/rules/",
       "resolvedUrl": "https://en.onepiece-cardgame.com/rules/",
       "path": "bandai/rules.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "443c74a9c9e628246aebd87955848e811971cc5df34459200f11efbaf20741d9",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "f406bac6f0bca85c5c8b02af06f8a736a1814e5819973a15ae96a854210bb00d",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 52493
+      "bytes": 53834
     },
     {
       "id": "bandai-event",
       "url": "https://en.onepiece-cardgame.com/events/beginners-deck-party2026.html",
       "resolvedUrl": "https://en.onepiece-cardgame.com/events/beginners-deck-party2026.html",
       "path": "bandai/beginners-deck-party2026.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "3ac83a0a804a7bfb63ad6d21e55bad05c41eb9a13f9e5ef995bbaea524433d78",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "e9f3f92dbe76cfb9d9c823ddb708830d59fbd5e5f51d9616490c819c77e4edcd",
       "authority": "primary",
       "contentType": "text/html",
       "bytes": 48474
@@ -28,7 +28,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260116",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/rule_comprehensive.pdf?20260116",
       "path": "bandai/rule-comprehensive.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "4709b6327b396ffa3cff9f773adfa560d4be66a3162aa4176b4523a552161bd0",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -39,7 +39,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623",
       "path": "bandai/rule-manual.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "c520ca127c327af176bd8f265031c0ff3ae599886040bf9144be8eec9dac5d9d",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -50,7 +50,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/qa_st-31.pdf?20260717",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/qa_st-31.pdf?20260717",
       "path": "bandai/qa-st31.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "294aa2023cd90313cfd0c83e0b70c8bda3fb4c1cb08e469051ac3dfca720c813",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -61,7 +61,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/qa_st-32.pdf?20260717",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/qa_st-32.pdf?20260717",
       "path": "bandai/qa-st32.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "de97ea5a79671d47039a16add56bd7f829337c63728f4033041b8e7c5ff424ef",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -72,7 +72,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/qa_st-33.pdf?20260717",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/qa_st-33.pdf?20260717",
       "path": "bandai/qa-st33.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "93f8171ea2816551009ca3a24bbc3e6dafb0ebb4f9f523bf0b0fb6226545fc91",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -83,7 +83,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/qa_st-34.pdf?20260717",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/qa_st-34.pdf?20260717",
       "path": "bandai/qa-st34.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "47286fc37416f5ba6c1fe8dce1b44e801e958079ad58c4a602821201b4e3570e",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -94,7 +94,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/qa_st-35.pdf?20260717",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/qa_st-35.pdf?20260717",
       "path": "bandai/qa-st35.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "53d0cb9f1ffc45c7aaaa60a7c08f1ecc7513ad249770fe4739f176a97d0f5a0f",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -105,7 +105,7 @@
       "url": "https://en.onepiece-cardgame.com/pdf/qa_st-36.pdf?20260717",
       "resolvedUrl": "https://en.onepiece-cardgame.com/pdf/qa_st-36.pdf?20260717",
       "path": "bandai/qa-st36.pdf",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "4506d191124254e663590d2ad1492f5fd9729ca4dec1e6bd264715277685807b",
       "authority": "primary",
       "contentType": "application/pdf",
@@ -116,579 +116,579 @@
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569010",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569010",
       "path": "bandai/cardlist-st10.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "311558110f9cd781cd52f00c835629b0900f80fa298e55a5ba15fae9e2794c5e",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "773fff9a65e8085812dc785cd66742e58cf0a3ad63d747e6bb9158fd3a63dd5d",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 97994
+      "bytes": 190734
     },
     {
       "id": "bandai-cardlist-st11",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569011",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569011",
       "path": "bandai/cardlist-st11.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "af1cc37be62a1faf69f30a14bd368f6715ca0e0fc9dc00f1490822a73876562e",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "185cd2f3ed0e16bd327b3f32ae33cedacc04a6147fb77912162a607d5142c665",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 87777
+      "bytes": 178843
     },
     {
       "id": "bandai-cardlist-st12",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569012",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569012",
       "path": "bandai/cardlist-st12.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "5230955c5f111423d49599cc12f010b184722107a50b7df1102d280f57471f8f",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "fecafa9750a5f1a2b9b585649edc4eab9aabaefd7b850d163e38eb8ae70eaf3a",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 92691
+      "bytes": 184523
     },
     {
       "id": "bandai-cardlist-st13",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569013",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569013",
       "path": "bandai/cardlist-st13.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "34d0fe067490c3352f2dffaa4cedef2dee95d48bff2cb060ea7838d9aefe0d74",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "05469bddc3bb8f6e0d539053bd3edebbfee7e45274a19b67bca0a5b5979a8c80",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 137091
+      "bytes": 236535
     },
     {
       "id": "bandai-cardlist-st14",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569014",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569014",
       "path": "bandai/cardlist-st14.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "7648d60d93f7f05fac76bcd134592199579148ba74c0f026b6a77e5d7336ecbf",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "e6b8db1466d9588f67b58affd01f5769977dc6bfca11df7f3d577d33c655688e",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 92561
+      "bytes": 184465
     },
     {
       "id": "bandai-cardlist-st15",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569015",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569015",
       "path": "bandai/cardlist-st15.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "3247017086269fafac35f57cb527dfcc6899563123c7b581d2b8c4f1b7676bc5",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "cf5ddc3e658816bea3c487c19879bdc23fad304459a790bd5e2578af2679ec8f",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88520
+      "bytes": 179625
     },
     {
       "id": "bandai-cardlist-st16",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569016",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569016",
       "path": "bandai/cardlist-st16.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "ac314fc448897166518517627eca92e93662cccb724302c35120d57a44f237f5",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "8c7f445ae36bf984cd47382f6ec5075f5ef774365a256748f08af134e5c52340",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 87954
+      "bytes": 179071
     },
     {
       "id": "bandai-cardlist-st17",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569017",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569017",
       "path": "bandai/cardlist-st17.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "d6a685ddbff9ac865019b8306a93df24876733c239ed60a1c9b59357dcd8447c",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "5ca234c6bbc71278e5cc7eaffbbb1da4355601045ef329b5b55c65788cc831a5",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 89156
+      "bytes": 180261
     },
     {
       "id": "bandai-cardlist-st18",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569018",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569018",
       "path": "bandai/cardlist-st18.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "c09adc0303015eb6a5acd909306d155338ce5bf595d82b4762454018745f03dd",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "c4c71cd90f4eda2df62ab1e25cf3b4ed78bdda3d01174ee5db3605a4404fbdae",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88606
+      "bytes": 179711
     },
     {
       "id": "bandai-cardlist-st19",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569019",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569019",
       "path": "bandai/cardlist-st19.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "26e627cabc8ea8f5e9a4c581b07a944be584c94d61f404ab6f01373dee5fc663",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "feb4c2f851cae20a41c6a4c9ee484f89cb91e39851d7b1c30e2eaa12dfd0c98b",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 87994
+      "bytes": 179099
     },
     {
       "id": "bandai-cardlist-st20",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569020",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569020",
       "path": "bandai/cardlist-st20.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "06de7db828366f645c81c9bb951fa8e2f650119b56cad246fd18dd5743d32ff1",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "7c72adda1c6d88f840110a44724bd059eb81d4b1b40442e1e34a830352a2519b",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 89199
+      "bytes": 180306
     },
     {
       "id": "bandai-cardlist-st21",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569021",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569021",
       "path": "bandai/cardlist-st21.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "47ab530949b89bd9fe7a0d8c60c4863b41f8d12bb40cd717d53d3c1b4b39dbf1",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "885975f7c81367eefc940e1ee3cf4bd9d8e95ef0326696d58fdb617b1e048f47",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 124876
+      "bytes": 223061
     },
     {
       "id": "bandai-cardlist-st24",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569024",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569024",
       "path": "bandai/cardlist-st24.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "b9fbe70e46c680d73e5ac1d4e0ba4d408a3e50ceb2ef5a86d9e4345136ae8754",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "28ebaec76a913e670788cf51edb72011e2384959cae1428e8d0c96d62435dbaa",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 89192
+      "bytes": 180254
     },
     {
       "id": "bandai-cardlist-st26",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569026",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569026",
       "path": "bandai/cardlist-st26.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "cb25e0569b4b42f75dce29dbcf0e2cbebabc9bb1012f4eb356f697baf51396fd",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "f006d0177111f0c8857b6ec8d8dbdeaa0e597d9257365ed2184f96f9b3d70465",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88744
+      "bytes": 179462
     },
     {
       "id": "bandai-cardlist-st27",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569027",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569027",
       "path": "bandai/cardlist-st27.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "9aee7135173dab920f91ddd8f8a4fac49adc01510f72459c12ce275ceb2a6812",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "f87637f232ead27668ec6163fcfb07fc83f2a259bb9dab15e820cd62f0c9e63f",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88960
+      "bytes": 180020
     },
     {
       "id": "bandai-cardlist-st28",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569028",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569028",
       "path": "bandai/cardlist-st28.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "bb4d47eaaeaab05f12279853e4582825bf8dc4efe19ca29525b1b07f7a4dcfd4",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "ed02c1319971af603edcb2bac2a2e5cb77023731834fda2d4b3b28d0fc85dd96",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 89454
+      "bytes": 180514
     },
     {
       "id": "bandai-cardlist-st29",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569029",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569029",
       "path": "bandai/cardlist-st29.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "6227415bc4f00ea18fc68ee424f60a6e3d8c713c912c700b4fc6776b43f85523",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "84d667adaed588fc178471af7fc70e0392e44f115d38c3c740c486aaed742f79",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 125502
+      "bytes": 223270
     },
     {
       "id": "bandai-cardlist-st30",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569030",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569030",
       "path": "bandai/cardlist-st30.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "537afe99648a64102bb80f1ea30bf7498ba91cf1617df5840bb89ab2576f46ff",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "ef3a5643b64909121ce66434d28759e97d0bb07e2e9790a5d7949d05544747e9",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 132884
+      "bytes": 231609
     },
     {
       "id": "bandai-cardlist-st31",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569031",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569031",
       "path": "bandai/cardlist-st31.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "81e369243db9c44c5dd3791ec94db1a4b07ebaba20e0884312e25aaad9cfe60e",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "427a5ed1fca673d470be0e523310e018efb263a678b2651528e2fdae3fc1ae43",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88983
+      "bytes": 179972
     },
     {
       "id": "bandai-cardlist-st32",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569032",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569032",
       "path": "bandai/cardlist-st32.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "7376ccd13722f64889dc5c5539c779fdd7cd6c90e5fd267b4fbbd19e840cc292",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "836b83fd14dfd4644ab6fa83943fd1e3a0f4fa0c0be7bb9723c0ed81d31db4a7",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 89181
+      "bytes": 180166
     },
     {
       "id": "bandai-cardlist-st33",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569033",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569033",
       "path": "bandai/cardlist-st33.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "7833e3e807ae832f6e2a162f9bd59ddf12b8977a31d661f8e46e358e0904ef85",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "41ebf567ff221c1d3116cc819cce4c0c58e69f3a6a9c2f43fd127abc50a63bcd",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88389
+      "bytes": 179376
     },
     {
       "id": "bandai-cardlist-st34",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569034",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569034",
       "path": "bandai/cardlist-st34.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "75d32d25efab77dfedb7a51959366b93cc65243708af29c11253754f0a9bf55e",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "c6760e7e65d03ea7adf64ec7145d65cf0c566cbe60cd417bb438211c75969243",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 89849
+      "bytes": 180836
     },
     {
       "id": "bandai-cardlist-st35",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569035",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569035",
       "path": "bandai/cardlist-st35.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "be9bf3cd1dbd061beff64c864516e392cf831c82f4c0bd82cc418b3f9e16ed30",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "c728a17cda964194624f2ba8e0ef476133ec43505bd8ff7f83b20277e3eef5ab",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88984
+      "bytes": 179971
     },
     {
       "id": "bandai-cardlist-st36",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569036",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569036",
       "path": "bandai/cardlist-st36.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "dd51009dae2cbcbbd88d7d9255105a30555637c09bf4fef0283b2ec8e86335cc",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "7b5aa272178a09207b1ef248349a3fd506e8e36e09c0007dbb74c74f4dc5af8d",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 89961
+      "bytes": 180796
     },
     {
       "id": "bandai-cardlist-op01",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569101",
       "path": "bandai/cardlist-op01.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "60e7557200d2c646859a447c5fe3b1b7a954f4ad2ea886cd684ee1bcd4404d87",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "b5ce40e14395f5adc7aaf34da8bbafd1b6799fa2e3cc15596b9e6d19a5843a0c",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 412512
+      "bytes": 562463
     },
     {
       "id": "bandai-cardlist-op02",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569102",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569102",
       "path": "bandai/cardlist-op02.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "4cd60689621a345b4d790c827cbbec680bddc39e8ec037594c09d07f8ba2fe0b",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "b408b69b8c00a48a9574338194831a966910a5b5891e0d922cb1fb82b82b07cc",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 404384
+      "bytes": 554197
     },
     {
       "id": "bandai-cardlist-op05",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569105",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569105",
       "path": "bandai/cardlist-op05.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "b79167af8185ee41c46ec61264713da6ad884b8bafe85ef45069529b814d77d5",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "a3d510eb4084e3786d541ff202f128775825bde6590c9a15487f563f81b4f9dd",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 410114
+      "bytes": 559461
     },
     {
       "id": "bandai-cardlist-op06",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569106",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569106",
       "path": "bandai/cardlist-op06.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "d7b4b05217865e375826b65e008695ee375ad944903bcc08360d61dc7049e336",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "10b217a7d16f81f2aacc0560cd7ab014ca424fd9cece4979ad065489571ae394",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 405078
+      "bytes": 553615
     },
     {
       "id": "bandai-cardlist-op07",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569107",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569107",
       "path": "bandai/cardlist-op07.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "2d64832293cd9fc7a43de773d13f28ebf7bbea503022ed3a884c458566f26648",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "55027ccf055c1ddf6b93f7fa13eeab5b1a1828babb58f6ff4bf61f3b695bb5b7",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 405791
+      "bytes": 554328
     },
     {
       "id": "bandai-cardlist-op08",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569108",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569108",
       "path": "bandai/cardlist-op08.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "89217631b905dbe3503f3c63a3fd069de96642835232e447646eae424cc43c82",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "0a03084835e2f75406c28b2a011e9c2a1bee8b4e236df2ed790b1fb261c9235b",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 403657
+      "bytes": 552196
     },
     {
       "id": "bandai-cardlist-op09",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569109",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569109",
       "path": "bandai/cardlist-op09.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "9d811dca23861ecd1274f59c9ff096d1c3481627075804d59a0a4232eeb40377",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "c3b738c3cd2f3193a72b266e77a7c2baa9ceca791765f8ad57cb0dfc4c660a44",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 423147
+      "bytes": 574585
     },
     {
       "id": "bandai-cardlist-op10",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569110",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569110",
       "path": "bandai/cardlist-op10.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "4e2271c37d09aaec16e2752d2a07d287ed3b5b8709bc06fd6183cb8546594de6",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "9849ad7a6400049aab697683f2f96f3ce3b69ea78c8eadd94db6237333381426",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 403068
+      "bytes": 551603
     },
     {
       "id": "bandai-cardlist-op11",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569111",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569111",
       "path": "bandai/cardlist-op11.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "e042471143d309b91fbeb122741b1b6272e05e96589edaf74ba4f331d02e3f9d",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "919ba7e3c86b9c1ab65fc7badadb6dff4c7b06c07fd99122f5e6c548adb482a1",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 417604
+      "bytes": 568253
     },
     {
       "id": "bandai-cardlist-op12",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569112",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569112",
       "path": "bandai/cardlist-op12.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "930a02d5d5626ac2c83681e3b8c666f79922da049145d6bfc796635b9ce828dd",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "56a06f4fb5065f742a030186a70e782cab5d944e4661b6cffc69a84944d74302",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 413806
+      "bytes": 564035
     },
     {
       "id": "bandai-cardlist-op13",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569113",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569113",
       "path": "bandai/cardlist-op13.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "75380a3e7aa605a63f908e8b33975d4ef2244d43e4b6654f5d16c63849e5b37f",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "1e6873d26cfe4533428e8b27ceb56ed82974a8fb81256b118f7ae41a10ad5dbc",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 460667
+      "bytes": 618813
     },
     {
       "id": "bandai-cardlist-op14-eb04",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569114",
       "path": "bandai/cardlist-op14-eb04.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "fbd96753cbc68c8b5c8df923f390ae649869e1091fd8305f7b59f63def7bd0c1",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "8d813f1960c856a2a8e676863b17ac8cad55bb31aecb7d1217d2b2d02725ee22",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 523010
+      "bytes": 692816
     },
     {
       "id": "bandai-cardlist-op15-eb04",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569115",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569115",
       "path": "bandai/cardlist-op15-eb04.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "660abd527c52da778378b1d075ff2f155edeb32ded254a02372d8dbcfdf3f4da",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "c11c7e341051d53f8303373e5a1e034766b4a129a7e0c491830e28c951e58573",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 514657
+      "bytes": 682204
     },
     {
       "id": "bandai-cardlist-op16",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569116",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569116",
       "path": "bandai/cardlist-op16.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "9efff60c30161e3835e998832b2d33784359e710bdf263bad122f18c8d347a7e",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "839be1b11f6268174242f01a11d23c8c7b0ec2d9910127ea9e2cc458e2ea70c2",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 414702
+      "bytes": 563687
     },
     {
       "id": "bandai-cardlist-op17",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569117",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569117",
       "path": "bandai/cardlist-op17.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "1f2378b23061149e8e313b8f2cbe26484fcc9a9d6fe407b68cd8313a759c6ad2",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "fb4037d00694216051381cae8e90a9f6ec45c8b1d67c7193fe3bbea130cea33a",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 453474
+      "bytes": 609096
     },
     {
       "id": "bandai-cardlist-eb01",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569201",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569201",
       "path": "bandai/cardlist-eb01.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "7eca3fc407c1833796993134403be092b82a8ce0a20897ccb5ee7b00fa6546fd",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "ab86484b60787b8f090eee86e91f2e40b40f0eb74ab6ed9854b24a2f4751b8f8",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 238542
+      "bytes": 357103
     },
     {
       "id": "bandai-cardlist-eb02",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569202",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569202",
       "path": "bandai/cardlist-eb02.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "ad6dc7e52642c836bc16939076a8352db5cde9e8a04e504e978604fdfdb762f0",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "c39c9fc4aff9d53063d9152efb83b2d4b40c9d8ffaee4f19e66290685477b7ad",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 298658
+      "bytes": 427773
     },
     {
       "id": "bandai-cardlist-eb03",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569203",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569203",
       "path": "bandai/cardlist-eb03.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "b17c6697e84a093c100f991ca4af97bad1eefa8735a69c2e0c587a2678c92995",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "2fc73fd2eecbdcad4a20e4510dc7f468a86611fe6101cf7d252fd1370aeba882",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 264983
+      "bytes": 387748
     },
     {
       "id": "bandai-cardlist-prb02",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569302",
       "path": "bandai/cardlist-prb02.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "60b053b26739ef4096f78ae76586fc8150e2336307c54dae5cbed27e249d6b77",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "25218dd620e30cd495ebf81f4ffcbefc45bdb9e55314c237db945356ceaf80e2",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 791337
+      "bytes": 1009928
     },
     {
       "id": "bandai-cardlist-promo",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569901",
       "path": "bandai/cardlist-promo.html",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "12e487b35daf9f00af8ca41d611a0e950df316178ffa99b9d73934deaadd8426",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "bbf12d0753701d39d2a9bd450717f56168c916fd4de7eae295fc0e4f50999749",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 914529
+      "bytes": 1116794
     },
     {
       "id": "egman-cards",
       "url": "https://deckbuilder.egmanevents.com/api/cards/optcg",
       "resolvedUrl": "https://deckbuilder.egmanevents.com/api/cards/optcg",
       "path": "egman/cards.json",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "8436818d5eecc6e44581d1a5c0a38f488dc3ae2e18a9296113ea312f73a9728d",
+      "fetchedAt": "2026-12-21T12:09:16.975Z",
+      "sha256": "210438ad7484e965aeb9602eeeb029fe5b51124588c07538b3e59cc1b6e9cce4",
       "authority": "secondary",
       "contentType": "application/json",
-      "bytes": 1659598
+      "bytes": 1804882
     },
     {
       "id": "egman-game-data",
       "url": "https://deckbuilder.egmanevents.com/api/gamedata/optcg",
       "resolvedUrl": "https://deckbuilder.egmanevents.com/api/gamedata/optcg",
       "path": "egman/gamedata.json",
-      "fetchedAt": "2026-09-13T11:16:15.050Z",
-      "sha256": "605d3f1428da5982bac371c2565dc88c1014ddc8c364d934c4b58e9ed36e28e5",
+      "fetchedAt": "2026-12-21T12:09:16.975Z",
+      "sha256": "176eeccb21285b0d4d2c32990ff23788a77e672c9ad1a0586d27411b2a879a3a",
       "authority": "secondary",
       "contentType": "application/json",
-      "bytes": 19653
+      "bytes": 20402
     },
     {
       "id": "bandai-block-updates",
       "url": "https://en.onepiece-cardgame.com/rules/blockicon-card/",
       "resolvedUrl": "https://en.onepiece-cardgame.com/news/blockicon-card.html",
       "path": "bandai/blockicon-card.html",
-      "fetchedAt": "2026-10-12T12:34:20.256Z",
-      "sha256": "082f2da821c78a50660798493df94842f4f8f0ad222bbd64966c369dc37fe118",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "bd400a633570dd24931d8172382ed2acad151dce8facc18a50f25827939b70fc",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 50444
+      "bytes": 50871
     },
     {
       "id": "bandai-cardlist-st22",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569022",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569022",
       "path": "bandai/cardlist-st22.html",
-      "fetchedAt": "2026-10-12T12:34:20.256Z",
-      "sha256": "9b5e73fb0c0982468e47a482bbf699ab137c3082eb5c6f49333f8284c35e5338",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "128aa3c049d464573021a37d3d54c0945af18af79a77f281b8c5c7c80c333cad",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 125090
+      "bytes": 222734
     },
     {
       "id": "bandai-cardlist-st25",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569025",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569025",
       "path": "bandai/cardlist-st25.html",
-      "fetchedAt": "2026-10-12T12:34:20.256Z",
-      "sha256": "76e939ec314ee773602f0a0f261444d4be654590a1f57536775f0a4963006035",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "fd5030cb34f07d8a02a691814c7ef9ade0585527a065efa046ece62591245d48",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88774
+      "bytes": 179834
     },
     {
       "id": "bandai-cardlist-op04",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569104",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569104",
       "path": "bandai/cardlist-op04.html",
-      "fetchedAt": "2026-10-12T08:47:47.079Z",
-      "sha256": "6a4f99ab208eb43dd415771a29556ec021aa7810100ff70bf617dff5b360011c",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "2bc2fc353f141f359bc0d6a4424373cf1361768901ef53d99f1e15b456e2574a",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 400947
+      "bytes": 548638
     },
     {
       "id": "bandai-cardlist-st01",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569001",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569001",
       "path": "bandai/cardlist-st01.html",
-      "fetchedAt": "2026-10-12T12:33:28.070Z",
-      "sha256": "c6d6d527c9f34dde7527433232517c709e4f83b08f6bf11e92ed96ba1625f0e5",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "43ef05facfbcaebabc3ea37a8a27f1ead65f8b5ad0ef45c499af4a0314c84600",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 92433
+      "bytes": 184402
     },
     {
       "id": "bandai-cardlist-st23",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569023",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569023",
       "path": "bandai/cardlist-st23.html",
-      "fetchedAt": "2026-10-12T12:33:28.070Z",
-      "sha256": "c82b3073aa6fcac36b35e9030f9b6bbc10e04d4f79fdb39eedcd2bdba0010c9f",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "26f4ddb05a87ca61d6551df1b05117eafe9093ea91489480a89b11a5b24b665c",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 88289
+      "bytes": 179349
     },
     {
       "id": "bandai-cardlist-eb05",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569205",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569205",
       "path": "bandai/cardlist-eb05.html",
-      "fetchedAt": "2026-12-12T13:20:30.383Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "0208cc73c6b5da05c0f061b67f06a5a2e69e81095302d1a65157105ea544a8b8",
       "authority": "primary",
       "contentType": "text/html",
@@ -699,7 +699,7 @@
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569801",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569801",
       "path": "bandai/cardlist-other.html",
-      "fetchedAt": "2026-12-12T13:20:41.501Z",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
       "sha256": "60f7c123273cf583654da7e11b4e5c2cec56cf02e25ac086339509e125e2bfac",
       "authority": "primary",
       "contentType": "text/html",
@@ -710,22 +710,143 @@
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569118",
       "path": "bandai/cardlist-op18.html",
-      "fetchedAt": "2026-12-12T13:20:30.383Z",
-      "sha256": "fe41cff33f8a7881307b2ced4ae8848cf8cffeb4c0260cec05b64d1acf6d4df9",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "e56578ec671e12688fa9c8f8f809b5d62d3441f23c0339b0e0127bb5c9e5a30f",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 577482
+      "bytes": 577625
     },
     {
       "id": "bandai-cardlist-st37",
       "url": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
       "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569037",
       "path": "bandai/cardlist-st37.html",
-      "fetchedAt": "2026-12-12T14:04:19.513Z",
-      "sha256": "7081a2f643daca16352972defd5311a7fe57df6fb8b6dbc8ac2a1a3fd2ef008d",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "53a77c7162b96e590963256e5754241c1a8adbdb2e5165fbceda7b75d590b45e",
       "authority": "primary",
       "contentType": "text/html",
-      "bytes": 185553
+      "bytes": 232469
+    },
+    {
+      "id": "bandai-cardlist-st02",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569002",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569002",
+      "path": "bandai/cardlist-st02.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "e3e807f76063307a6098d05ef8292d23bf8e0248253c2fc50abafe8abbb8761b",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 184932
+    },
+    {
+      "id": "bandai-cardlist-st03",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569003",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569003",
+      "path": "bandai/cardlist-st03.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "43cde7155dd5ffeb75dc8a329d0f08dd288c63b28076a3b83e979bc00ca4e52e",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 185614
+    },
+    {
+      "id": "bandai-cardlist-st04",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569004",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569004",
+      "path": "bandai/cardlist-st04.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "4cdb3014713735c5a89cd7bd4d3d37d9148305a50a3a250265f9d50e4c80e3b9",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 185758
+    },
+    {
+      "id": "bandai-cardlist-st05",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569005",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569005",
+      "path": "bandai/cardlist-st05.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "6c02a975d9baebb1f26cc850d07a73d8b01228b1c0ce303163c4ddccc4f0ae2e",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 184659
+    },
+    {
+      "id": "bandai-cardlist-st06",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569006",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569006",
+      "path": "bandai/cardlist-st06.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "b8f9833a9dd4ad1857260d9cd6935bc5b71eb77f025f656b36094524e4223156",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 183536
+    },
+    {
+      "id": "bandai-cardlist-st07",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569007",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569007",
+      "path": "bandai/cardlist-st07.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "239505e537293b06602b0814ac000faae1993fc1e2d87e1684a34d38aed82016",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 185244
+    },
+    {
+      "id": "bandai-cardlist-st08",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569008",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569008",
+      "path": "bandai/cardlist-st08.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "b77496cf81d0674ebc1deac38af0f1ea7756187c3c53cba3266300fc5405d982",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 178377
+    },
+    {
+      "id": "bandai-cardlist-st09",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569009",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569009",
+      "path": "bandai/cardlist-st09.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "b674b5623b338ee546688ea4dedc9750011d93c6cc7438da1b1e95f920c36a4c",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 178868
+    },
+    {
+      "id": "bandai-cardlist-st38",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569038",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569038",
+      "path": "bandai/cardlist-st38.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "d318ff08492669ea13937424e9a0496269945eb7181598d3e2fd3433dcba929e",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 232681
+    },
+    {
+      "id": "bandai-cardlist-op03",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569103",
+      "path": "bandai/cardlist-op03.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "b8c53f278cc9e284e032decc6f2c80630dee16b83fac8798aeb8e260efe99a55",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 557415
+    },
+    {
+      "id": "bandai-cardlist-prb01",
+      "url": "https://en.onepiece-cardgame.com/cardlist/?series=569301",
+      "resolvedUrl": "https://en.onepiece-cardgame.com/cardlist/?series=569301",
+      "path": "bandai/cardlist-prb01.html",
+      "fetchedAt": "2026-12-21T12:07:17.962Z",
+      "sha256": "ecf976721f8ad3cc217b5334b8310bf408ee2517f16580924fa2a34353f0bd77",
+      "authority": "primary",
+      "contentType": "text/html",
+      "bytes": 1020787
     }
   ]
 }

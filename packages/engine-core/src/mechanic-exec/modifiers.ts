@@ -300,7 +300,16 @@ export const modifiersHandlers: {
   "disable-blockers": (effect, ctx) => {
     const { state } = ctx;
 
-    if (state.activeAttack) state.activeAttack.blockersDisabled = true;
+    if (!state.activeAttack) return null;
+    if (effect.minPower === undefined) {
+      state.activeAttack.blockersDisabled = true;
+    } else {
+      const current = state.activeAttack.blockersDisabledMinPower;
+      state.activeAttack.blockersDisabledMinPower =
+        current === undefined
+          ? effect.minPower
+          : Math.min(current, effect.minPower);
+    }
     return null;
   },
   "set-leader-base-power": (effect, ctx) => {

@@ -640,7 +640,8 @@ export type MechanicEffect =
     }
   | { kind: "remember-target"; binding: string }
   // Must be the last effect in its program: if the Event suspends on a choice, the outer program cannot resume.
-  | { kind: "disable-blockers" }
+  // minPower: only [Blocker] Characters with at least this much power are shut off (ST01-002).
+  | { kind: "disable-blockers"; minPower?: number }
   | {
       kind: "install-replacement";
       player: PlayerRef;

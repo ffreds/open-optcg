@@ -86,6 +86,9 @@ export interface SetupContext {
   /** Forgets a deck the player saved, and anything that pointed at it. Only a
       saved deck is ever passed: a format deck is not the player's to remove. */
   deleteDeck(deckId: string): void;
+  /** Enters your deck (the left seat's pick) in a Swiss event against seven
+      AI players, each on one of the format's leader decks. */
+  startTournament(): void;
 }
 
 /**
@@ -158,6 +161,9 @@ export function render(ctx: SetupContext): string {
             </div>
           </div>
           ${renderHub(start)}
+          <div class="lobby-tournament">
+            <button class="secondary" type="button" id="start-tournament" title="Play your deck through a Swiss event against seven AI players">${icon("crown", "")}Swiss tournament with your deck</button>
+          </div>
           ${fixedControllerField("p1-controller", seatController(ctx, pilots.p1))}
           ${fixedControllerField("p2-controller", seatController(ctx, pilots.p2))}
           <input type="file" id="trace-input" accept=".json,.jsonl,application/json" hidden />
@@ -535,6 +541,11 @@ export function bind(ctx: SetupContext): void {
     submitForm(ctx, event);
   });
   ctx.bindTraceImport("#load-trace", "#trace-input");
+  document
+    .querySelector("#start-tournament")
+    ?.addEventListener("click", () => {
+      ctx.startTournament();
+    });
   document.querySelector("#agents-watch")?.addEventListener("click", () => {
     toggleAppDialog("agents-choice", false);
     startFromForm(ctx);

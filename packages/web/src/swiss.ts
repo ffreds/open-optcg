@@ -71,6 +71,44 @@ export function createSwissEvent(
   return event;
 }
 
+/** The `expansion` a constructed event carries in place of a sealed set. */
+export const CONSTRUCTED = "constructed";
+
+/**
+ * A Swiss event for decks the players brought: you with your own list, each
+ * AI player with one deck from `field`, taken in order (strongest first) and
+ * dealt round again if there are more seats than decks.
+ */
+export function createConstructedSwissEvent(
+  seed: string,
+  yours: DeckManifest,
+  field: readonly { name: string; deck: DeckManifest }[],
+  bots: number = SWISS_BOTS,
+): SwissEvent {
+  if (!Number.isInteger(bots) || bots < 1 || bots > SWISS_MAX_BOTS)
+    throw new Error(
+      `A Swiss event seats 1 to ${SWISS_MAX_BOTS} AI players, not ${bots}.`,
+    );
+  if (field.length === 0) throw new Error("A constructed event needs decks.");
+  const others = Array.from({ length: bots }, (_, index) => {
+    const entry = field[index % field.length]!;
+    // Each seat gets its own deck id: the headless tables key results by the two ids.
+    return {
+      name: `AI ${index + 1}: ${entry.name}`,
+      deck: { ...entry.deck, id: `${entry.deck.id} #ai-${index + 1}` },
+    };
+  });
+  const event: SwissEvent = {
+    seed,
+    expansion: CONSTRUCTED,
+    roundCount: swissRounds(bots + 1),
+    players: [{ name: "You", deck: yours }, ...others],
+    rounds: [],
+  };
+  event.rounds.push(pairRound(event));
+  return event;
+}
+
 export function wins(event: SwissEvent, seat: number): number {
   return event.rounds.flat().filter((table) => table.winner === seat).length;
 }

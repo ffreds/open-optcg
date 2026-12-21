@@ -48,6 +48,8 @@ import { downloadText, valueOf } from "../dom.js";
 import * as footer from "./footer.js";
 import {
   createSwissEvent,
+  createConstructedSwissEvent,
+  CONSTRUCTED,
   eventComplete,
   losses,
   opponentWinRate,
@@ -91,6 +93,8 @@ export interface SealedState {
   swissBots: number;
   event: SwissEvent | null;
   playingTable: SwissTable | null;
+  /** Who pilots the AI players in an event entered without a sealed run. */
+  eventPilot?: Exclude<ControllerKind, "human">;
 }
 
 export interface SealedContext {
@@ -496,14 +500,14 @@ function launchMatch(
   p1: DeckManifest,
   p2: DeckManifest,
 ): void {
-  const run = state.run!;
+  const run = state.run;
   const config = newLocalMatch({
     p1Deck: p1.id,
     p2Deck: p2.id,
     p1CustomDeck: p1,
     p2CustomDeck: p2,
     p1Controller: "human",
-    p2Controller: run.opponentController,
+    p2Controller: run?.opponentController ?? state.eventPilot ?? "rules",
     seed: ctx.randomSeed(),
     startingPlayer: "random",
   });
@@ -525,13 +529,38 @@ function enterEvent(state: SealedState, ctx: SealedContext): void {
   ctx.rerender();
 }
 
+/**
+ * A constructed Swiss event: your own deck against AI players, each with one
+ * deck from `field`. It runs on the same pairings, tables and standings as a
+ * sealed event.
+ */
+export function enterConstructedEvent(
+  state: SealedState,
+  ctx: SealedContext,
+  yours: DeckManifest,
+  field: readonly { name: string; deck: DeckManifest }[],
+  bots = 7,
+): void {
+  state.run = null;
+  state.message = "";
+  state.eventPilot = strongestPilot(ctx);
+  state.event = createConstructedSwissEvent(
+    ctx.randomSeed(),
+    yours,
+    field,
+    bots,
+  );
+  state.playingTable = null;
+  playAiTables(state, ctx);
+}
+
 function playAiTables(state: SealedState, ctx: SealedContext): void {
   const event = state.event;
   if (!event) return;
   const tables = pendingAiTables(event);
   if (!tables.length) return;
   const round = event.rounds.length;
-  const pilot = state.run?.opponentController ?? "rules";
+  const pilot = state.run?.opponentController ?? state.eventPilot ?? "rules";
   const headless = tables.map((table) => ({
     first: event.players[table.a]!.deck,
     second: event.players[table.b]!.deck,
@@ -626,7 +655,10 @@ function tableResult(event: SwissEvent, table: SwissTable): string {
 export function renderEvent(state: SealedState): string {
   const event = state.event;
   if (!event) return "";
-  const expansion = requireSealedExpansion(event.expansion);
+  const constructed = event.expansion === CONSTRUCTED;
+  const eyebrow = constructed
+    ? "Constructed &middot; Swiss"
+    : `${escapeHtml(requireSealedExpansion(event.expansion).productCode)} sealed &middot; Swiss`;
   const done = eventComplete(event);
   const roundNumber = event.rounds.length;
   const mine = yourTable(event);
@@ -638,7 +670,7 @@ export function renderEvent(state: SealedState): string {
     ? `You finished ${place}${ordinal(place)} of ${event.players.length}, ${record(event, YOU)}`
     : `Round ${roundNumber} of ${event.roundCount}`;
   const action = done
-    ? `<button class="primary wide" id="swiss-new">${icon("sparkles", "New event")}Open new packs</button>`
+    ? `<button class="primary wide" id="swiss-new">${icon("sparkles", "New event")}${constructed ? "Back to the lobby" : "Open new packs"}</button>`
     : waitingOnOthers
       ? `<p class="swiss-note">Waiting for the other tables to finish round ${roundNumber}&hellip;</p>`
       : `<p class="swiss-note">Your table: <strong>${escapeHtml(event.players[yourOpponent(event)]!.name)}</strong> (${record(event, yourOpponent(event))})</p>
@@ -662,7 +694,7 @@ export function renderEvent(state: SealedState): string {
       <button class="text-button" type="button" id="swiss-leave">${icon("arrow-left", "Leave the event")}Leave the event</button>
     </header>
     <section class="menu-card swiss-card">
-      <p class="eyebrow">${escapeHtml(expansion.productCode)} sealed &middot; Swiss</p>
+      <p class="eyebrow">${eyebrow}</p>
       <h1>${headline}</h1>
       ${action}
       ${state.message ? `<p class="editor-message">${escapeHtml(state.message)}</p>` : ""}

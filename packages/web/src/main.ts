@@ -19,9 +19,11 @@ import { valueOfOptional } from "./dom.js";
 import {
   deckLabel,
   deckLeaderName,
+  deckManifestFor,
   leaderColors,
   type SavedDeck,
 } from "./deck-labels.js";
+import { deckGroups, leaderTitle } from "./deck-select.js";
 import {
   BrowserGameController,
   type MatchConfig,
@@ -549,6 +551,16 @@ const setupDeps: SetupContext = {
     openDeckEditor(target, basedOn);
   },
   deleteDeck: deleteSavedDeck,
+  startTournament: () => {
+    const yours = deckManifestFor(store.setupDecks.p1, store.savedDecks);
+    if (!yours) return;
+    const field = deckGroups([])[1]!.deckIds.flatMap((id) => {
+      const deck = findDeckManifest(id);
+      return deck ? [{ name: leaderTitle(deck.leader), deck }] : [];
+    });
+    sealedScreen.enterConstructedEvent(store.sealed, sealedDeps, yours, field);
+    showSealedLobby();
+  },
 };
 
 function renderSetup(): void {

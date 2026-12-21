@@ -24,6 +24,7 @@ function stubContext(overrides: Partial<SetupContext> = {}): SetupContext {
     simulateMatchup: () => {},
     editDeck: () => {},
     deleteDeck: () => {},
+    startTournament: () => {},
     ...overrides,
   };
 }
@@ -42,6 +43,7 @@ describe("setup screen render", () => {
     expect(html).toContain('id="open-matchup-config"');
     expect(html).toContain("match-fixed-seed");
     expect(html).not.toContain("deck-select-control");
+    expect(html).toContain('id="start-tournament"');
   });
 
   it("prints the versus mark between the Leaders and the board's own hub", () => {

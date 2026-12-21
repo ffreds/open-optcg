@@ -1,11 +1,14 @@
 import { describe, expect, it } from "vitest";
 import {
+  deckManifests,
   validateSealedDeck,
   autoBuildSealedDeckGrape,
 } from "@one-piece-sim/decks";
 import { openSealedPool } from "../packages/web/src/sealed-mode.js";
 import {
+  createConstructedSwissEvent,
   createSwissEvent,
+  CONSTRUCTED,
   eventComplete,
   losses,
   pendingAiTables,
@@ -183,5 +186,34 @@ describe("the Swiss event screen", () => {
         validateSealedDeck({ cards: player.deck.cards }, pool).errors,
       ).toEqual([]);
     }
+  });
+});
+
+describe("constructed Swiss event", () => {
+  const decks = Object.values(deckManifests).slice(0, 3);
+  const field = decks.map((deck) => ({ name: deck.leader, deck }));
+
+  it("seats your deck and deals the field round the AI players", () => {
+    const event = createConstructedSwissEvent("c-test", decks[0]!, field, 7);
+    expect(event.expansion).toBe(CONSTRUCTED);
+    expect(event.players).toHaveLength(8);
+    expect(event.players[YOU]!.deck).toBe(decks[0]);
+    expect(event.roundCount).toBe(3);
+    expect(event.players[4]!.deck.cards).toEqual(decks[0]!.cards);
+    const ids = event.players.map((player) => player.deck.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    expect(event.rounds[0]).toHaveLength(4);
+  });
+
+  it("plays through to a finished event", () => {
+    const event = createConstructedSwissEvent("c-test", decks[0]!, field, 7);
+    while (!eventComplete(event)) {
+      playRound(event);
+    }
+    expect(standings(event)).toHaveLength(8);
+  });
+
+  it("refuses an empty field", () => {
+    expect(() => createConstructedSwissEvent("c", decks[0]!, [], 3)).toThrow();
   });
 });

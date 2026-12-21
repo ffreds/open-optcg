@@ -840,3 +840,19 @@
 .agents-choice-note {
   font-size: 0.78rem;
 }
+
+/* The entry to a constructed Swiss event: one quiet button under the hub. */
+.lobby-tournament {
+  display: flex;
+  justify-content: center;
+  margin-top: 0.75rem;
+}
+.lobby-tournament #start-tournament {
+  background: rgb(20 20 24 / 82%);
+  border-color: rgb(255 255 255 / 35%);
+  color: #fff;
+}
+.lobby-tournament #start-tournament:hover,
+.lobby-tournament #start-tournament:focus-visible {
+  background: rgb(20 20 24 / 95%);
+}

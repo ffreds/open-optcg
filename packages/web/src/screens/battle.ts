@@ -316,6 +316,7 @@ export function createBattleScreen(
       ${renderBoardHub(active, observation, viewer, endTurnAction, hasOtherActions, playerIsActive)}
       ${boardTargeting() ? "" : renderHandToggle(observation, active)}
       ${renderPeekHand(observation, active)}
+      <aside class="card-preview" id="card-preview" aria-hidden="true"></aside>
       ${renderTopbar()}
       ${state.battleNotice ? renderBattleNotice(state.battleNotice, viewer, active) : ""}
       ${state.historyOpen ? renderHistoryModal(history) : ""}
@@ -808,21 +809,22 @@ export function createBattleScreen(
       ${renderDeckPile(side.deckCount)}${renderTrashButton("self", side.trash)}${renderDonDeck(side.donDeckCount)}
       <button class="cost-area ${active.phase === "main" && activeController() === "human" && active.legalActions.some((action) => action.type === "attach-don") ? "actionable-source" : ""} ${state.mainSelection?.kind === "don" ? "selected-source" : ""}" id="active-don" type="button" aria-label="${side.activeDon} active, ${side.restedDon} rested, ${side.donDeckCount} in DON!! deck">${renderCostArea(side.activeDon, side.restedDon)}</button>
     </div></div>
-    ${phoneLayout() ? "" : `<div class="hand-zone">${renderHand(side.hand, active)}</div>`}
   </section>`;
   }
 
   /**
-   * A phone's own hand, drawn on the shell rather than in the board so that
-   * nothing on the table can stack above it (bindHandPeek).
+   * The player's own hand, held below the table rather than on it: tucked at
+   * the bottom edge, it rises while the pointer is over it (or, on a phone,
+   * when swiped up), and its cards share the mat's width however many there
+   * are. Drawn on the shell rather than in the board so that nothing on the
+   * table can stack above it (bindHandPeek).
    */
   function renderPeekHand(
     observation: GameObservation,
     active: GameObservation,
   ): string {
-    if (!phoneLayout()) return "";
     const hand = observation.self.hand;
-    return `${state.handPeekOpen ? `<div class="hand-peek-backdrop" id="hand-peek-backdrop"></div>` : ""}<div class="phone-hand"><div class="hand-zone self-hand-zone ${state.handPeekOpen ? "hand-peek-open" : ""}" style="--hand-count: ${String(Math.max(hand.length, 1))}"><span class="hand-peek-grip" aria-hidden="true"></span>${renderHand(hand, active)}</div></div>`;
+    return `${state.handPeekOpen && phoneLayout() ? `<div class="hand-peek-backdrop" id="hand-peek-backdrop"></div>` : ""}<div class="peek-hand"><div class="hand-zone self-hand-zone ${state.handPeekOpen ? "hand-peek-open" : ""}" style="--hand-count: ${String(Math.max(hand.length, 1))}"><span class="hand-peek-grip" aria-hidden="true"></span>${renderHand(hand, active)}</div></div>`;
   }
 
   function renderTrashButton(
@@ -4382,6 +4384,7 @@ export function createBattleScreen(
       });
     });
     bindHandPeek();
+    bindCardPreview();
     bindTouchZoom();
     bindDragAndDrop();
     document.querySelector("#active-don")?.addEventListener("click", () => {
@@ -4425,6 +4428,73 @@ export function createBattleScreen(
    * Character dropped on an opponent's card attacks it. A drop that matches
    * more than one offer (or none) opens the card's action list instead.
    */
+  let handResizeWatched = false;
+  /**
+   * The hand spans the mat it is played onto, from the DON!! deck's edge to
+   * the trash's, so its width is read off the drawn mat rather than guessed.
+   */
+  function alignHandToMat(): void {
+    const zone = document.querySelector<HTMLElement>(".self-hand-zone");
+    const mat = document.querySelector(".self-board .player-mat");
+    if (!zone || !mat) return;
+    const box = mat.getBoundingClientRect();
+    zone.style.setProperty("--hand-left", `${String(box.left)}px`);
+    zone.style.setProperty("--hand-w", `${String(box.width)}px`);
+  }
+
+  /**
+   * The large face of a card on the right of the table: the card under the
+   * pointer, or else the card last looked at or picked. A computer's screen
+   * has the room for it; a phone uses press and hold instead (bindTouchZoom).
+   */
+  let previewInstance: string | null = null;
+  function bindCardPreview(): void {
+    const panel = document.querySelector<HTMLElement>("#card-preview");
+    if (!panel) return;
+    const show = (card: HTMLElement | null) => {
+      if (!card) return;
+      const face = card.cloneNode(true) as HTMLElement;
+      face.removeAttribute("id");
+      face.removeAttribute("title");
+      // A picture of the card, not a second copy of it to find or act on.
+      face.removeAttribute("data-card");
+      face.removeAttribute("data-instance");
+      face.removeAttribute("aria-label");
+      face.classList.remove(
+        "drop-hover",
+        "selected-source",
+        "valid-target",
+        "actionable-source",
+        "draggable-source",
+        "rested",
+      );
+      face.style.removeProperty("touch-action");
+      face.tabIndex = -1;
+      panel.replaceChildren(face);
+      panel.classList.add("showing");
+    };
+    const selected =
+      state.mainSelection?.kind === "card"
+        ? state.mainSelection.instanceId
+        : null;
+    const remembered = selected ?? previewInstance;
+    if (remembered)
+      show(
+        document.querySelector<HTMLElement>(
+          `[data-card][data-instance="${CSS.escape(remembered)}"]`,
+        ),
+      );
+    document
+      .querySelectorAll<HTMLElement>("[data-card][data-instance]")
+      .forEach((card) => {
+        card.addEventListener("pointerenter", (event) => {
+          if (event.pointerType !== "mouse") return;
+          previewInstance = card.dataset.instance ?? null;
+          show(card);
+        });
+      });
+  }
+
   /** The phone layout, where the hand peeks up from the bottom edge. */
   let phoneQueryWatched = false;
   function phoneLayout(): boolean {
@@ -4447,6 +4517,11 @@ export function createBattleScreen(
   function bindHandPeek(): void {
     const zone = document.querySelector<HTMLElement>(".self-hand-zone");
     if (!zone) return;
+    alignHandToMat();
+    if (!handResizeWatched) {
+      handResizeWatched = true;
+      window.addEventListener("resize", alignHandToMat);
+    }
     const setOpen = (open: boolean) => {
       if (state.handPeekOpen === open) return;
       state.handPeekOpen = open;
@@ -4741,7 +4816,7 @@ export function createBattleScreen(
       });
     document
       .querySelectorAll<HTMLElement>(
-        ".self-board [data-card][data-instance], .phone-hand [data-card][data-instance]",
+        ".self-board [data-card][data-instance], .peek-hand [data-card][data-instance]",
       )
       .forEach((element) => {
         const id = element.dataset.instance!;

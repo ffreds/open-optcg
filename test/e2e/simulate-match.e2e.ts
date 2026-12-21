@@ -111,7 +111,15 @@ test("a simulated match is watched from one side, with both hands up", async ({
   await page.locator(".self-board .mat-leader .game-card").click();
   await expect(page.locator(".card-detail-dialog")).toBeVisible();
   await page.locator(".card-detail-close").click();
-  await page.locator(".revealed-hand .game-card").first().click();
+  // Their hand peeks down from the top edge and comes down whole under the
+  // pointer; the match keeps redrawing it while the agents play, so the card
+  // is clicked directly rather than through a hover that never settles.
+  await page
+    .locator(".revealed-hand .game-card")
+    .first()
+    .evaluate((card) => {
+      (card as HTMLElement).click();
+    });
   await expect(page.locator(".card-detail-dialog")).toBeVisible();
   await page.locator(".card-detail-close").click();
   await expect(page.locator(".card-detail-dialog")).toHaveCount(0);

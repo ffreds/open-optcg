@@ -81,5 +81,5 @@ test("their hand is face up, and a phone can open it", async ({ page }) => {
   // The near seat's hand is not a sheet on a phone: it peeks up from the
   // bottom edge instead of sitting behind a button.
   await expect(page.locator("#hand-toggle")).toBeHidden();
-  await expect(page.locator(".phone-hand .self-hand-zone")).toBeAttached();
+  await expect(page.locator(".peek-hand .self-hand-zone")).toBeAttached();
 });

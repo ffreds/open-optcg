@@ -2262,7 +2262,7 @@ test("a phone keeps the hand peeking at the bottom and lifts it on a tap", async
   expect(leader!.height).toBeGreaterThanOrEqual(5 * rem);
 
   // Peeking: only the top of the hand is on screen.
-  const hand = page.locator(".phone-hand .self-hand-zone");
+  const hand = page.locator(".peek-hand .self-hand-zone");
   const cards = hand.locator(".game-card");
   await expect(cards).toHaveCount(5);
   const peeking = await cards.first().boundingBox();
@@ -2302,7 +2302,7 @@ test("a phone plays a card by dragging it from the hand to the board", async ({
 
   // Turn 1 is one DON!!, and the opening hand may cost more than that, so the
   // test hands the turn over until a card in hand can be played.
-  const playable = page.locator(".phone-hand .draggable-source");
+  const playable = page.locator(".peek-hand .draggable-source");
   const turnStatus = page.locator(".turn-status");
   const opponentNotice = page.locator(".opponent-action-modal");
   for (let turn = 0; turn < 4; turn += 1) {
@@ -2320,7 +2320,7 @@ test("a phone plays a card by dragging it from the hand to the board", async ({
   }
   await expect(playable.first()).toBeAttached();
 
-  const hand = page.locator(".phone-hand .self-hand-zone");
+  const hand = page.locator(".peek-hand .self-hand-zone");
   const before = await hand.locator(".game-card").count();
   await hand.click();
   await expect(hand).toHaveClass(/hand-peek-open/);
@@ -2343,15 +2343,18 @@ test("a phone plays a card by dragging it from the hand to the board", async ({
 });
 
 /**
- * A desktop keeps the hand on the table, so neither the button nor the count
- * is drawn there -- the markup is, hidden, which is what lets one render serve
- * both widths.
+ * A desktop holds the hand below the table, the way a phone does, so neither
+ * the button nor the count is drawn there -- the markup is, hidden, which is
+ * what lets one render serve both widths.
  */
-test("a desktop keeps the hand on the table and shows no hand button", async ({
+test("a desktop holds the hand below the table and shows no hand button", async ({
   page,
 }) => {
   await enterMainPhase(page);
-  await expect(page.locator(".self-board .hand-row .game-card")).toHaveCount(5);
+  await expect(page.locator(".self-board .hand-zone")).toHaveCount(0);
+  await expect(
+    page.locator(".peek-hand .self-hand-zone .game-card"),
+  ).toHaveCount(5);
   await expect(page.locator("#hand-toggle")).toBeHidden();
   await expect(page.locator(".opponent-hand-count")).toBeHidden();
 });
@@ -2366,7 +2369,7 @@ test("a desktop keeps the hand on the table and shows no hand button", async ({
  */
 test("a match survives the page being reloaded", async ({ page }) => {
   await enterMainPhase(page);
-  const hand = page.locator(".self-board .hand-row .game-card");
+  const hand = page.locator(".peek-hand .self-hand-zone .game-card");
   await expect(hand).toHaveCount(5);
   const held = await hand.evaluateAll((nodes) =>
     nodes.map((node) => (node as HTMLElement).dataset.instance),
@@ -2510,6 +2513,19 @@ for (const [shape, size] of Object.entries({
       // the near edge -- or, on the phone mat, life · DON!! deck across the
       // middle with the cost area under the DON!! deck, clear of the life
       // stack running down beside it.
+      // Across a real table the far side is the near side turned round, so on
+      // a computer its zones run the other way: their Life on the right, their
+      // deck and trash on the left.
+      if (!phoneMat && seat === "opponent") {
+        expect(Math.round(deck.right)).toBeLessThanOrEqual(Math.round(life.x));
+        expect(Math.round(costArea.right)).toBeLessThanOrEqual(
+          Math.round(donDeck.x),
+        );
+        expect(Math.round(trash.right)).toBeLessThanOrEqual(
+          Math.round(costArea.x),
+        );
+        continue;
+      }
       expect(Math.round(deck.x)).toBeGreaterThanOrEqual(Math.round(life.right));
       if (phoneMat) {
         expect(Math.round(donDeck.x)).toBeGreaterThanOrEqual(
@@ -2635,24 +2651,39 @@ test("every card on the mat is the same size", async ({ page }) => {
 });
 
 /**
- * The hand is not on the mat -- it is held beside it, and its column is a fixed
- * five cards wide so that what a player happens to be holding cannot resize the
- * mat. Below 900px there is no width for that column and it goes back under the
- * mat instead, which is the one shape where the two may share a vertical band.
+ * The hand is not on the mat -- it is held below it, tucked under the screen's
+ * bottom edge, and spans the mat from edge to edge so that what a player is
+ * holding never resizes the mat. Their hand peeks down from the top edge the
+ * same way. Both mats are the same rectangle, in the same place.
  */
-test("the hand stands beside the mat, and never on it", async ({ page }) => {
+test("the hands are held at the table's edges, and never on a mat", async ({
+  page,
+}) => {
   await page.setViewportSize({ width: 1600, height: 950 });
   await enterMainPhase(page);
 
-  for (const seat of ["self", "opponent"] as const) {
-    const { mat, hand } = await matBoxes(page, seat);
-    expect(hand).not.toBeNull();
-    expect(Math.round(hand!.x)).toBeGreaterThanOrEqual(Math.round(mat.right));
-    expect(Math.round(hand!.right)).toBeLessThanOrEqual(1600);
-  }
-  // Both seats' mats are the same rectangle, in the same place.
   const self = await matBoxes(page, "self");
   const opponent = await matBoxes(page, "opponent");
+  const held = await page.locator(".peek-hand .self-hand-zone").boundingBox();
+  expect(held).not.toBeNull();
+  expect(Math.round(held!.x)).toBeGreaterThanOrEqual(
+    Math.round(self.mat.x) - 1,
+  );
+  expect(Math.round(held!.x + held!.width)).toBeLessThanOrEqual(
+    Math.round(self.mat.right) + 1,
+  );
+  const cards = await page
+    .locator(".peek-hand .self-hand-zone .game-card")
+    .evaluateAll((nodes) =>
+      nodes.map((node) => node.getBoundingClientRect().y),
+    );
+  for (const top of cards)
+    expect(top).toBeGreaterThanOrEqual(self.mat.y + self.mat.height - 1);
+
+  const theirs = await page.locator(".opponent-hand-zone").boundingBox();
+  expect(theirs).not.toBeNull();
+  expect(theirs!.y + theirs!.height).toBeLessThanOrEqual(opponent.mat.y + 1);
+
   expect(Math.round(self.mat.x)).toBe(Math.round(opponent.mat.x));
   expect(Math.round(self.mat.width)).toBe(Math.round(opponent.mat.width));
 });
@@ -2693,7 +2724,9 @@ test("opening hand and mandatory decision stay contained on mobile landscape", a
   await openMatch(page);
 
   const viewport = page.viewportSize();
-  const handBox = await page.locator(".self-board .hand-zone").boundingBox();
+  const handBox = await page
+    .locator(".peek-hand .self-hand-zone")
+    .boundingBox();
   const modalBox = await page.locator(".decision-modal").boundingBox();
   const modalHand = page.locator(".decision-modal .mulligan-hand-preview");
 
@@ -2781,12 +2814,12 @@ test("a stacked hand keeps its size, its column and its distance", async ({
   // The same card size in two rows as in one.
   for (const box of cardBoxes)
     expect(Math.round(box.height)).toBe(Math.round(oneRowHeight));
-  // Still beside the mat rather than over it, and still on the screen.
+  // Still within the mat's width, held at the top edge, and on the screen.
   expect(Math.min(...cardBoxes.map((box) => box.x))).toBeGreaterThanOrEqual(
-    matBox!.x + matBox!.width,
+    matBox!.x,
   );
   expect(Math.max(...cardBoxes.map((box) => box.right))).toBeLessThanOrEqual(
-    2048,
+    matBox!.x + matBox!.width,
   );
 });
 

@@ -640,7 +640,7 @@
   .table {
     padding-bottom: var(--peek-visible);
   }
-  .phone-hand .self-hand-zone {
+  .peek-hand .self-hand-zone {
     display: block;
     position: fixed;
     z-index: 60;
@@ -654,11 +654,11 @@
     transition: transform 180ms ease-out;
     touch-action: none;
   }
-  .phone-hand .self-hand-zone.hand-peek-open {
+  .peek-hand .self-hand-zone.hand-peek-open {
     transform: translateY(0);
     height: calc(var(--peek-card-h) * 1.35 + 2rem);
   }
-  .self-hand-zone::before {
+  .peek-hand .self-hand-zone::before {
     inset: 0;
     border-radius: 1rem 1rem 0 0;
     background: rgb(14 13 16 / 88%);
@@ -672,17 +672,17 @@
     border-radius: 999px;
     background: rgb(255 255 255 / 45%);
   }
-  .self-hand-zone .hand-cards {
+  .peek-hand .self-hand-zone .hand-cards {
     height: auto;
     padding: 0;
     flex-direction: row;
     justify-content: center;
     align-items: end;
   }
-  .self-hand-zone .hand-row {
+  .peek-hand .self-hand-zone .hand-row {
     display: contents;
   }
-  .self-hand-zone .hand-row .game-card {
+  .peek-hand .self-hand-zone .hand-row .game-card {
     --w: var(--peek-card-w);
     height: calc(var(--w) * 1.4);
     width: var(--w);
@@ -692,17 +692,18 @@
     );
     transform: none;
   }
-  .self-hand-zone.hand-peek-open .hand-row .game-card {
+  .peek-hand .self-hand-zone.hand-peek-open .hand-row .game-card {
     --w: calc(var(--peek-card-w) * 1.35);
   }
-  .self-hand-zone .hand-row .game-card:first-child {
+  .peek-hand .self-hand-zone .hand-row .game-card:first-child {
     margin-left: 0;
   }
-  .self-hand-zone .hand-row .game-card:hover,
-  .self-hand-zone .hand-row .game-card.selected-source {
+  .peek-hand .self-hand-zone .hand-row .game-card:hover,
+  .peek-hand .self-hand-zone .hand-row .game-card:focus-visible,
+  .peek-hand .self-hand-zone .hand-row .game-card.selected-source {
     transform: none;
   }
-  .self-hand-zone.hand-peek-open .hand-row .game-card:active {
+  .peek-hand .self-hand-zone.hand-peek-open .hand-row .game-card:active {
     z-index: 20;
     transform: translateY(-0.8rem);
   }

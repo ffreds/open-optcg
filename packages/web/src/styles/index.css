@@ -58,6 +58,7 @@
 @import "./command-surfaces.css";
 @import "./overlays.css";
 @import "./replay.css";
+@import "./held-hand.css";
 
 /* The screens that stand on their own. */
 @import "./analytics.css";

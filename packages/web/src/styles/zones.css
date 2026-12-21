@@ -52,12 +52,13 @@
   top: 50%;
   left: 50%;
   z-index: 5;
-  padding: 0.1rem 0.4rem;
+  padding: 0.15em 0.4em;
   transform: translate(-50%, -50%);
-  border-radius: 5px;
-  background: rgba(14, 14, 16, 0.82);
+  border-radius: 7px;
+  background: rgba(14, 14, 16, 0.86);
   color: var(--parchment);
-  font: 600 clamp(0.5rem, calc(var(--card-h) * 0.16), 0.85rem) / 1
+  /* Read across the table at a glance: a third of the card's height. */
+  font: 700 clamp(0.95rem, calc(var(--card-h) * 0.32), 2rem) / 1
     var(--font-mono);
 }
 .life-stack > b {

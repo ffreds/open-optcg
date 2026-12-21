@@ -4413,9 +4413,9 @@ export function createBattleScreen(
           "dragging-don",
           "dragging-attacker",
         );
-        document
-          .querySelectorAll(".drop-hover")
-          .forEach((zone) => { zone.classList.remove("drop-hover"); });
+        document.querySelectorAll(".drop-hover").forEach((zone) => {
+          zone.classList.remove("drop-hover");
+        });
       });
     };
     const dropZone = (

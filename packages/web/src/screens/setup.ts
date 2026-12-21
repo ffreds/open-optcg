@@ -541,11 +541,9 @@ export function bind(ctx: SetupContext): void {
     submitForm(ctx, event);
   });
   ctx.bindTraceImport("#load-trace", "#trace-input");
-  document
-    .querySelector("#start-tournament")
-    ?.addEventListener("click", () => {
-      ctx.startTournament();
-    });
+  document.querySelector("#start-tournament")?.addEventListener("click", () => {
+    ctx.startTournament();
+  });
   document.querySelector("#agents-watch")?.addEventListener("click", () => {
     toggleAppDialog("agents-choice", false);
     startFromForm(ctx);

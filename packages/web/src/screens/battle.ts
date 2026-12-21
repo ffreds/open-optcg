@@ -4558,27 +4558,36 @@ export function createBattleScreen(
     const game = ctx.match.game;
     if (!game || activeController() !== "human" || boardTargeting()) return;
     const observation = game.activeObservation;
-    if (observation.phase !== "main") return;
+    // Main: play, attach, attack. Counter step: drop a Counter card from hand
+    // on the card it is to protect.
+    const phase = observation.phase;
+    if (phase !== "main" && phase !== "counter") return;
     const viewer = observation.activePlayer;
     const opponent = viewer === "p1" ? "p2" : "p1";
     const ownInstance = (id: string) =>
       id === `${viewer}-leader` ||
       observation.self.board.some((card) => card.instanceId === id);
-    const playOffers = (id: string) =>
-      sourceActions(observation, id).filter(
-        (action) =>
-          action.type === "play-card" || action.type === "activate-main",
-      );
+    const playOffers = (id: string): LegalAction[] =>
+      phase === "counter"
+        ? observation.legalActions.filter(
+            (action) =>
+              (action.type === "counter" && action.cardInstanceId === id) ||
+              (action.type === "activate-counter-event" &&
+                action.eventInstanceId === id),
+          )
+        : sourceActions(observation, id).filter(
+            (action) =>
+              action.type === "play-card" || action.type === "activate-main",
+          );
     const handIds = new Set(
       observation.self.hand.map((card) => card.instanceId),
     );
 
     type DragSource = { kind: "hand" | "don" | "attacker"; id: string };
-    let dragged: DragSource | null = null;
     const zones: {
       element: Element;
       accepts: (source: DragSource) => boolean;
-      drop: (source: DragSource) => void;
+      drop: (source: DragSource, hit: Element | null) => void;
     }[] = [];
     const endDragStyles = () => {
       document.body.classList.remove(
@@ -4590,14 +4599,21 @@ export function createBattleScreen(
         zone.classList.remove("drop-hover");
       });
     };
-    // HTML5 drag and drop does not fire for a finger on iOS, so touch and pen
-    // drag with pointer events: a ghost of the card follows the finger, the
-    // zone under it lights, and lifting the finger drops. A press that does
-    // not move is left alone, so a tap still selects the card.
-    const touchDrag = (element: HTMLElement, source: DragSource) => {
+    // Every drag is a pointer drag, mouse, finger and pen alike: HTML5 drag
+    // and drop never fires for a finger on iOS, and Firefox will not drag a
+    // <button>, which every interactive card is. A ghost of the card follows
+    // the pointer, the zone under it lights, and releasing drops. A press that
+    // does not move is left alone, so a click or a tap still selects the card.
+    const pointerDrag = (element: HTMLElement, source: DragSource) => {
       element.style.touchAction = "none";
       element.addEventListener("pointerdown", (down) => {
-        if (down.pointerType === "mouse" || !down.isPrimary) return;
+        if (!down.isPrimary) return;
+        if (down.pointerType === "mouse") {
+          if (down.button !== 0) return;
+          // No text selection or native image drag under a mouse drag; the
+          // click that a still press ends in fires all the same.
+          down.preventDefault();
+        }
         const inPeekHand = element.closest(".self-hand-zone") !== null;
         // A swipe on the peeking strip lifts the hand; it is not a drag.
         if (inPeekHand && phoneLayout() && !state.handPeekOpen) return;
@@ -4675,13 +4691,17 @@ export function createBattleScreen(
           window.setTimeout(() => {
             window.removeEventListener("click", swallow, { capture: true });
           }, 50);
+          const hit =
+            event.type === "pointerup"
+              ? document.elementFromPoint(event.clientX, event.clientY)
+              : null;
           const zone =
             event.type === "pointerup"
               ? zoneAt(event.clientX, event.clientY)
               : undefined;
           const fromSheet = element.closest(".hand-sheet-backdrop") !== null;
           if (fromSheet) state.handOpen = null;
-          if (zone) zone.drop(source);
+          if (zone) zone.drop(source, hit);
           else if (fromSheet || inPeekHand) renderGame();
         };
         window.addEventListener("pointermove", move, { passive: false });
@@ -4691,43 +4711,24 @@ export function createBattleScreen(
     };
 
     const startDrag = (element: HTMLElement, source: DragSource) => {
-      touchDrag(element, source);
-      element.draggable = true;
+      pointerDrag(element, source);
       element.classList.add("draggable-source");
-      element.addEventListener("dragstart", (event) => {
-        dragged = source;
-        event.dataTransfer?.setData("text/plain", source.id);
-        if (event.dataTransfer) event.dataTransfer.effectAllowed = "move";
-        document.body.classList.add(`dragging-${source.kind}`);
-      });
-      element.addEventListener("dragend", () => {
-        dragged = null;
-        endDragStyles();
-      });
+      if (!element.title)
+        element.title =
+          source.kind === "don"
+            ? "Drag onto your Leader or a Character to give DON!!"
+            : source.kind === "attacker"
+              ? "Drag onto an opposing card to attack it"
+              : phase === "counter"
+                ? "Drag onto the card under attack to counter"
+                : "Drag onto the board to play";
     };
     const dropZone = (
       element: Element,
-      accepts: (source: NonNullable<typeof dragged>) => boolean,
-      drop: (source: NonNullable<typeof dragged>) => void,
+      accepts: (source: DragSource) => boolean,
+      drop: (source: DragSource, hit: Element | null) => void,
     ) => {
       zones.push({ element, accepts, drop });
-      element.addEventListener("dragover", (event) => {
-        if (!dragged || !accepts(dragged)) return;
-        event.preventDefault();
-        element.classList.add("drop-hover");
-      });
-      element.addEventListener("dragleave", () => {
-        element.classList.remove("drop-hover");
-      });
-      element.addEventListener("drop", (event) => {
-        element.classList.remove("drop-hover");
-        const source = dragged;
-        if (!source || !accepts(source)) return;
-        event.preventDefault();
-        event.stopPropagation();
-        dragged = null;
-        drop(source);
-      });
     };
 
     // The phone's hand sheet: touch only, since a mouse never sees it.
@@ -4736,7 +4737,7 @@ export function createBattleScreen(
       .forEach((element) => {
         const id = element.dataset.instance!;
         if (handIds.has(id) && playOffers(id).length > 0)
-          touchDrag(element, { kind: "hand", id });
+          pointerDrag(element, { kind: "hand", id });
       });
     document
       .querySelectorAll<HTMLElement>(
@@ -4769,12 +4770,24 @@ export function createBattleScreen(
       dropZone(
         mat,
         (source) => source.kind === "hand",
-        (source) => {
+        (source, hit) => {
           const offers = playOffers(source.id);
           const card = observation.self.hand.find(
             (entry) => entry.instanceId === source.id,
           );
-          if (offers.length === 1) performAction(offers[0]!.actionId);
+          // A Counter dropped on a card is aimed at that card; one dropped
+          // anywhere else on the mat goes where its only offer goes.
+          const onto =
+            hit?.closest<HTMLElement>("[data-instance]")?.dataset.instance;
+          const aimed = offers.find(
+            (action) =>
+              action.type === "counter" &&
+              onto !== undefined &&
+              (action.targetInstanceId ??
+                observation.activeBattle?.targetInstanceId) === onto,
+          );
+          if (aimed) performAction(aimed.actionId);
+          else if (offers.length === 1) performAction(offers[0]!.actionId);
           else if (card) selectCard(card.cardNumber, card.instanceId);
         },
       );

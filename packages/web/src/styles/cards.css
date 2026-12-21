@@ -489,3 +489,9 @@ body.dragging-hand .self-board .player-mat {
   );
   pointer-events: none;
 }
+body.dragging-hand,
+body.dragging-don,
+body.dragging-attacker {
+  cursor: grabbing;
+  user-select: none;
+}

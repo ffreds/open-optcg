@@ -1,7 +1,9 @@
 import { mkdir, rm, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 
-const REPO = process.env.GITHUB_REPOSITORY ?? "daavoo/open-optcg";
+// The learned model is released on the upstream repository; a fork serving
+// its own copy of the app still fetches it from there unless told otherwise.
+const REPO = process.env.MODEL_REPO ?? "daavoo/open-optcg";
 const TAG_PREFIX = "model-";
 const webRoot = join(process.cwd(), "packages/web/src");
 

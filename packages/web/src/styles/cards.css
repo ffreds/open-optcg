@@ -448,3 +448,13 @@ body.dragging-hand .self-board .player-mat {
   box-shadow: 0 0 18px
     color-mix(in srgb, var(--accent, #e07a3f) 60%, transparent);
 }
+
+/* The card that follows a finger in a touch drag (bindDragAndDrop). */
+.touch-drag-ghost {
+  position: fixed;
+  z-index: 1000;
+  pointer-events: none;
+  opacity: 0.85;
+  transform: scale(1.05);
+  box-shadow: 0 10px 30px rgb(0 0 0 / 45%);
+}

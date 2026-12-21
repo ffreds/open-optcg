@@ -596,3 +596,24 @@
     transition-duration: 0.001ms !important;
   }
 }
+
+/* A phone: the two seats share the width, so a seat's You / AI / Claude
+   heading wraps and shrinks rather than pushing the other seat off screen. */
+@media (max-width: 600px) {
+  .lobby-columns {
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  }
+  .lobby-form .seat-heading,
+  .lobby-form .seat-pilot {
+    flex-wrap: wrap;
+    justify-content: center;
+    min-width: 0;
+  }
+  .lobby-form .seat-pilot-option {
+    font-size: 1.15rem;
+  }
+  .lobby-tournament #start-tournament {
+    max-width: 100%;
+    white-space: normal;
+  }
+}

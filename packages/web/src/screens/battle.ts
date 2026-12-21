@@ -4391,13 +4391,115 @@ export function createBattleScreen(
     const handIds = new Set(
       observation.self.hand.map((card) => card.instanceId),
     );
-    let dragged: { kind: "hand" | "don" | "attacker"; id: string } | null =
-      null;
 
-    const startDrag = (
-      element: HTMLElement,
-      source: { kind: "hand" | "don" | "attacker"; id: string },
-    ) => {
+    type DragSource = { kind: "hand" | "don" | "attacker"; id: string };
+    let dragged: DragSource | null = null;
+    const zones: {
+      element: Element;
+      accepts: (source: DragSource) => boolean;
+      drop: (source: DragSource) => void;
+    }[] = [];
+    const endDragStyles = () => {
+      document.body.classList.remove(
+        "dragging-hand",
+        "dragging-don",
+        "dragging-attacker",
+      );
+      document.querySelectorAll(".drop-hover").forEach((zone) => {
+        zone.classList.remove("drop-hover");
+      });
+    };
+    // HTML5 drag and drop does not fire for a finger on iOS, so touch and pen
+    // drag with pointer events: a ghost of the card follows the finger, the
+    // zone under it lights, and lifting the finger drops. A press that does
+    // not move is left alone, so a tap still selects the card.
+    const touchDrag = (element: HTMLElement, source: DragSource) => {
+      element.style.touchAction = "none";
+      element.addEventListener("pointerdown", (down) => {
+        if (down.pointerType === "mouse" || !down.isPrimary) return;
+        let ghost: HTMLElement | null = null;
+        let over: (typeof zones)[number] | undefined;
+        const zoneAt = (x: number, y: number) => {
+          const hit = document.elementFromPoint(x, y);
+          return zones.find(
+            (zone) =>
+              zone.element !== element &&
+              hit !== null &&
+              zone.element.contains(hit) &&
+              zone.accepts(source),
+          );
+        };
+        const move = (event: PointerEvent) => {
+          if (event.pointerId !== down.pointerId) return;
+          if (!ghost) {
+            if (
+              Math.hypot(
+                event.clientX - down.clientX,
+                event.clientY - down.clientY,
+              ) < 10
+            )
+              return;
+            const box = element.getBoundingClientRect();
+            // From the phone's hand sheet: the sheet steps aside so the
+            // board under it can take the drop.
+            const sheet = element.closest<HTMLElement>(".hand-sheet-backdrop");
+            if (sheet) sheet.style.visibility = "hidden";
+            ghost = element.cloneNode(true) as HTMLElement;
+            ghost.removeAttribute("id");
+            ghost.classList.add("touch-drag-ghost");
+            ghost.style.width = `${String(box.width)}px`;
+            ghost.style.height = `${String(box.height)}px`;
+            document.body.append(ghost);
+            document.body.classList.add(`dragging-${source.kind}`);
+          }
+          event.preventDefault();
+          const box = ghost.getBoundingClientRect();
+          ghost.style.left = `${String(event.clientX - box.width / 2)}px`;
+          ghost.style.top = `${String(event.clientY - box.height / 2)}px`;
+          const next = zoneAt(event.clientX, event.clientY);
+          if (next !== over) {
+            over?.element.classList.remove("drop-hover");
+            next?.element.classList.add("drop-hover");
+            over = next;
+          }
+        };
+        const finish = (event: PointerEvent) => {
+          if (event.pointerId !== down.pointerId) return;
+          window.removeEventListener("pointermove", move);
+          window.removeEventListener("pointerup", finish);
+          window.removeEventListener("pointercancel", finish);
+          if (!ghost) return;
+          ghost.remove();
+          endDragStyles();
+          // The finger lifted after a drag: no click should follow it.
+          const swallow = (click: Event) => {
+            click.stopPropagation();
+            click.preventDefault();
+          };
+          window.addEventListener("click", swallow, {
+            capture: true,
+            once: true,
+          });
+          window.setTimeout(() => {
+            window.removeEventListener("click", swallow, { capture: true });
+          }, 50);
+          const zone =
+            event.type === "pointerup"
+              ? zoneAt(event.clientX, event.clientY)
+              : undefined;
+          const fromSheet = element.closest(".hand-sheet-backdrop") !== null;
+          if (fromSheet) state.handOpen = null;
+          if (zone) zone.drop(source);
+          else if (fromSheet) renderGame();
+        };
+        window.addEventListener("pointermove", move, { passive: false });
+        window.addEventListener("pointerup", finish);
+        window.addEventListener("pointercancel", finish);
+      });
+    };
+
+    const startDrag = (element: HTMLElement, source: DragSource) => {
+      touchDrag(element, source);
       element.draggable = true;
       element.classList.add("draggable-source");
       element.addEventListener("dragstart", (event) => {
@@ -4408,14 +4510,7 @@ export function createBattleScreen(
       });
       element.addEventListener("dragend", () => {
         dragged = null;
-        document.body.classList.remove(
-          "dragging-hand",
-          "dragging-don",
-          "dragging-attacker",
-        );
-        document.querySelectorAll(".drop-hover").forEach((zone) => {
-          zone.classList.remove("drop-hover");
-        });
+        endDragStyles();
       });
     };
     const dropZone = (
@@ -4423,6 +4518,7 @@ export function createBattleScreen(
       accepts: (source: NonNullable<typeof dragged>) => boolean,
       drop: (source: NonNullable<typeof dragged>) => void,
     ) => {
+      zones.push({ element, accepts, drop });
       element.addEventListener("dragover", (event) => {
         if (!dragged || !accepts(dragged)) return;
         event.preventDefault();
@@ -4442,6 +4538,14 @@ export function createBattleScreen(
       });
     };
 
+    // The phone's hand sheet: touch only, since a mouse never sees it.
+    document
+      .querySelectorAll<HTMLElement>(".hand-sheet [data-card][data-instance]")
+      .forEach((element) => {
+        const id = element.dataset.instance!;
+        if (handIds.has(id) && playOffers(id).length > 0)
+          touchDrag(element, { kind: "hand", id });
+      });
     document
       .querySelectorAll<HTMLElement>(".self-board [data-card][data-instance]")
       .forEach((element) => {

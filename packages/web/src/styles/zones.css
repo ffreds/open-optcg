@@ -1,0 +1,269 @@
+.life-zone {
+  display: grid;
+  place-items: center;
+}
+.life-stack {
+  position: relative;
+  width: calc(var(--card-h) * 0.71);
+  height: calc(var(--card-h) * 2.04);
+  max-height: 100%;
+}
+.life-slots {
+  display: contents;
+}
+.life-slot {
+  position: absolute;
+  /* Keep (var(--card-h) * 0.26) parenthesised: unparenthesised number * length * number is rejected and breaks the stack. */
+  top: calc(var(--stack) * (var(--card-h) * 0.26));
+  right: 0;
+  left: 0;
+  z-index: calc(100 - var(--stack));
+  display: block;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.life-stack .physical-card-back {
+  display: block;
+  width: 100%;
+  height: var(--card-h);
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+.deck-pile {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.2rem;
+}
+.deck-pile .physical-card-back {
+  height: var(--slot-h);
+  max-height: 100%;
+  width: auto;
+  aspect-ratio: 0.71;
+}
+.deck-pile b,
+.trash-zone-button b,
+.don-deck-zone > b,
+.life-stack > b {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 5;
+  padding: 0.1rem 0.4rem;
+  transform: translate(-50%, -50%);
+  border-radius: 5px;
+  background: rgba(14, 14, 16, 0.82);
+  color: var(--parchment);
+  font: 600 clamp(0.5rem, calc(var(--card-h) * 0.16), 0.85rem) / 1
+    var(--font-mono);
+}
+.life-stack > b {
+  top: calc(var(--card-h) * 0.5);
+  z-index: 101;
+}
+
+.cost-area {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: calc(var(--card-h) * 0.06);
+  padding: calc(var(--card-h) * 0.02) calc(var(--card-h) * 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 7px;
+  background: none;
+  color: inherit;
+  cursor: default;
+  text-align: left;
+}
+button.cost-area {
+  cursor: pointer;
+}
+.cost-area-label {
+  grid-area: 1 / 2;
+  writing-mode: vertical-rl;
+  color: rgba(255, 255, 255, 0.45);
+  font: 700 clamp(0.3rem, calc(var(--card-h) * 0.075), 0.5rem) / 1
+    var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.cost-dons {
+  grid-area: 1 / 1;
+  --don-step: min(
+    calc(var(--card-h) * 0.78),
+    calc((100% - var(--card-h)) / max(var(--don-count) - 1, 1))
+  );
+  min-width: 0;
+  display: flex;
+  align-items: center;
+}
+.don-slot.active + .don-slot {
+  margin-left: calc(var(--don-step) - var(--card-h) * 0.71);
+}
+.don-slot.rested + .don-slot {
+  margin-left: calc(var(--don-step) - var(--card-h));
+}
+.don-slot {
+  position: relative;
+  flex: 0 0 auto;
+  height: var(--card-h);
+  width: calc(var(--card-h) * 0.71);
+}
+.don-slot.rested {
+  width: var(--card-h);
+}
+.don-slot .don-card {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  height: var(--card-h);
+  width: calc(var(--card-h) * 0.71);
+  transform: translateX(-50%);
+}
+.don-slot.rested .don-card {
+  transform: translateX(-50%) rotate(90deg);
+  transform-origin: center;
+}
+.don-card {
+  border: 1px solid transparent;
+  border-radius: 5px;
+  background:
+    var(--art-don) center / cover no-repeat border-box,
+    linear-gradient(to top, #16161a 0 18%, transparent 18% 100%) padding-box,
+    radial-gradient(circle at 50% 42%, #fbfbfa 0 22%, transparent 22% 100%)
+      padding-box,
+    repeating-conic-gradient(
+        from 0deg at 50% 42%,
+        #16161a 0deg 3deg,
+        #fbfbfa 3deg 9deg
+      )
+      padding-box,
+    linear-gradient(rgba(255, 255, 255, 0.82) 0 0) border-box;
+  box-shadow:
+    -0.06rem 0 0 rgba(0, 0, 0, 0.55),
+    0 3px 8px rgba(0, 0, 0, 0.5);
+  color: #1d1d21;
+}
+.don-card.pile-empty {
+  border-style: dashed;
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+  opacity: 0.5;
+}
+
+.don-deck-zone {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+}
+.don-deck-zone .don-slot {
+  max-height: 100%;
+}
+.don-deck-pile .don-card {
+  background:
+    var(--art-don-back) center / cover no-repeat border-box,
+    repeating-linear-gradient(
+        -45deg,
+        rgba(255, 255, 255, 0.72) 0 0.085rem,
+        transparent 0.085rem 0.42rem
+      )
+      padding-box,
+    linear-gradient(
+        165deg,
+        color-mix(in srgb, var(--don-flag, var(--flag)) 88%, white),
+        color-mix(in srgb, var(--don-flag, var(--flag)) 78%, black)
+      )
+      padding-box,
+    linear-gradient(
+        color-mix(in srgb, var(--don-flag, var(--flag)) 55%, white) 0 0
+      )
+      border-box;
+}
+.self-board .don-card {
+  --don-flag: var(--mat-self-tint);
+}
+.opponent-board .don-card {
+  --don-flag: var(--mat-opp-tint);
+}
+
+.hand-zone {
+  position: relative;
+  isolation: isolate;
+  grid-area: 1 / 2;
+  width: calc(var(--hand-h) * 2.95);
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, auto);
+  align-items: end;
+  justify-items: end;
+}
+.hand-zone::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -0.6rem -2rem -2rem;
+  background: var(--art-hand-tray) bottom center / cover no-repeat;
+}
+.opponent-hand-zone {
+  align-items: start;
+}
+.opponent-hand-zone::before {
+  inset: -2rem -2rem -0.6rem;
+  background: var(--art-hand-tray) top center / cover no-repeat;
+}
+.hand-cards {
+  min-width: 0;
+  height: 100%;
+  padding: 0.35rem 0.5rem 0;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: end;
+  justify-content: end;
+  gap: 0.1rem;
+  overflow: visible;
+}
+.hand-row {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  align-items: end;
+}
+.hand-row .game-card {
+  height: var(--hand-h);
+  width: auto;
+  flex: 0 0 auto;
+  margin-left: calc(var(--hand-h) * -0.16);
+  transform-origin: bottom center;
+}
+.hand-row .game-card:first-child {
+  margin-left: 0;
+}
+.hand-two-rows {
+  height: auto;
+  align-self: end;
+}
+.hand-two-rows .hand-row {
+  flex: 0 0 auto;
+}
+.hand-row .game-card:hover,
+.hand-row .game-card:focus-visible,
+.hand-row .game-card.selected-source {
+  z-index: 20;
+  transform: translateY(-2.4rem) scale(1.07);
+}
+.phase-mulligan .hand-zone {
+  visibility: hidden;
+}

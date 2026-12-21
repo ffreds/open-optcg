@@ -1,0 +1,30 @@
+:root {
+  --art-mat-self: none;
+  --art-mat-opponent: none;
+  --mat-self-art: none;
+  --mat-opp-art: none;
+  --mat-self-art-scrim: none;
+  --mat-opp-art-scrim: none;
+  --art-sprite-st31: none;
+  --art-sprite-xebec: none;
+  --art-sprite-mihawk: none;
+  --mat-self-sprites: none;
+  --mat-opp-sprites: none;
+  --art-table: none;
+  --art-chart: none;
+  --art-card-back: none;
+  --art-don-back: none;
+  --art-card-frame: none;
+  --art-card-slot: none;
+  --art-character-area: none;
+  --art-hand-tray: none;
+  --art-don: none;
+  --art-lobby: none;
+  --art-home: none;
+  --art-menu-card: none;
+  --art-mode-1v1: none;
+  --art-mode-sealed: none;
+  --art-vs: none;
+
+  --card-art: none;
+}

@@ -1,0 +1,84 @@
+:root {
+  color-scheme: dark;
+
+  --abyss: #0a0a0b;
+  --deep: #17171a;
+  --rigging: #4a4a52;
+  --hairline: rgba(255, 255, 255, 0.14);
+  --hairline-strong: rgba(255, 255, 255, 0.28);
+
+  --ember: #c76a38;
+  --ember-bright: #e79a63;
+  --ember-deep: #6e3517;
+  --parchment: #efeae1;
+  --ink-white: #f3f2f0;
+  --mist: #b5b3ae;
+  --fog: #8a8883;
+
+  --red: #d1594f;
+  --green: #4fae86;
+  --blue: #4f8fd1;
+  --purple: #9b6fc4;
+  --yellow: #e0b64a;
+  --black: #5d6b80;
+
+  --kw-timing: #2f74c8;
+  --kw-alert: #cf3644;
+  --kw-ability: #f5a03a;
+  --kw-trigger: #e5b64a;
+
+  --state-playable: #78f0be;
+  --state-target: #ffffff;
+  --state-damage: #ff8a7e;
+
+  --font-display:
+    "Bricolage Grotesque", "Instrument Sans", system-ui, sans-serif;
+  --font-body: "Instrument Sans", system-ui, -apple-system, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  --font-card: Roboto, system-ui, sans-serif;
+  --font-card-name: "Roboto Condensed", Roboto, system-ui, sans-serif;
+
+  --shell-scrim: linear-gradient(
+    180deg,
+    rgba(10, 10, 11, 0.3),
+    rgba(10, 10, 11, 0.45)
+  );
+
+  --lift-raised: 0 8px 22px rgba(0, 0, 0, 0.55);
+  --lift-lifted: 0 14px 34px rgba(0, 0, 0, 0.6);
+  --lift-sealed: 0 30px 70px rgba(0, 0, 0, 0.75);
+
+  --ease-snap: cubic-bezier(0.2, 0.9, 0.25, 1.1);
+
+  --mat-self-tint: #2c6ba0;
+  --mat-self-deep: #0e2740;
+  --mat-self-glow: rgba(140, 205, 255, 0.3);
+  --mat-self-secondary-tint: var(--mat-self-tint);
+  --mat-self-secondary-deep: var(--mat-self-deep);
+  --mat-self-secondary-layer: linear-gradient(transparent, transparent);
+  --mat-opp-tint: #8f2f2c;
+  --mat-opp-deep: #3a1210;
+  --mat-opp-glow: rgba(255, 140, 130, 0.3);
+  --mat-opp-secondary-tint: var(--mat-opp-tint);
+  --mat-opp-secondary-deep: var(--mat-opp-deep);
+  --mat-opp-secondary-layer: linear-gradient(transparent, transparent);
+  --mat-rule-ink: rgba(0, 0, 0, 0.08);
+  --mat-rule-horizontal: repeating-linear-gradient(
+    0deg,
+    var(--mat-rule-ink) 0 1px,
+    transparent 1px 46px
+  );
+  --mat-rule-vertical: repeating-linear-gradient(
+    90deg,
+    var(--mat-rule-ink) 0 1px,
+    transparent 1px 46px
+  );
+  --mat-art-tile: 34rem;
+  --mat-sprite-opacity: 0.85;
+  --flag: #4f8fd1;
+  --opp-flag: #4f8fd1;
+
+  font-family: var(--font-body);
+  background: var(--abyss);
+  color: var(--ink-white);
+}

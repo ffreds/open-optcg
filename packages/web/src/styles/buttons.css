@@ -1,0 +1,89 @@
+.primary,
+.secondary:not(.action-button),
+.text-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 1.4rem;
+  border-radius: 9px;
+  font: 700 0.9rem var(--font-display);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.primary {
+  position: relative;
+  border: 1px solid var(--parchment);
+  background: linear-gradient(180deg, var(--ember-bright), #c97442);
+  color: #241109;
+  box-shadow:
+    0 4px 0 var(--ember-deep),
+    0 10px 22px rgba(0, 0, 0, 0.5);
+}
+/* Expands hit area so the 2px hover lift cannot move the edge off the cursor and cause hover jitter. */
+.primary::after {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+}
+.primary:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    0 6px 0 var(--ember-deep),
+    0 14px 26px rgba(0, 0, 0, 0.55);
+}
+.primary:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 var(--ember-deep);
+}
+.secondary:not(.action-button) {
+  border: 1px solid var(--rigging);
+  background: rgba(239, 234, 225, 0.05);
+  color: var(--parchment);
+}
+.secondary:not(.action-button):hover {
+  border-color: var(--ember);
+  background: rgba(239, 234, 225, 0.12);
+}
+.wide {
+  width: 100%;
+}
+.text-button {
+  padding: 0.5rem;
+  border: 0;
+  background: transparent;
+  color: var(--mist);
+  font: 500 0.75rem var(--font-body);
+  letter-spacing: 0;
+  text-transform: none;
+}
+.text-button:hover {
+  color: var(--ember-bright);
+}
+.primary svg,
+.secondary:not(.action-button) svg,
+.text-button svg {
+  width: 1rem;
+  height: 1rem;
+}
+.menu-card .secondary:not(.action-button) {
+  border-color: var(--menu-border);
+  background: var(--menu-field);
+  color: var(--menu-ink);
+}
+.menu-card .secondary:not(.action-button):hover {
+  border-color: var(--ember);
+  background: var(--menu-card);
+}
+.menu-card .text-button {
+  color: var(--menu-muted);
+}
+.menu-card .text-button:hover {
+  color: var(--ember-deep);
+}
+
+.text-button.wide {
+  width: 100%;
+}

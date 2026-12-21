@@ -1,0 +1,251 @@
+.game-shell {
+  --editor-paper: #fbf9f5;
+  --editor-canvas: #efede7;
+  --editor-field: #f3f0e9;
+  --editor-border: #ddd8cc;
+  --editor-ink: #221f1a;
+  --editor-muted: #6d675d;
+
+  --card-h: clamp(2.6rem, 10.9vh, 6.8rem);
+  --leader-h: var(--card-h);
+  --slot-h: var(--card-h);
+  --hand-h: clamp(4rem, 15vh, 9.8rem);
+
+  position: relative;
+  height: 100dvh;
+  min-height: 34rem;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  overflow: hidden;
+  background: var(--abyss);
+  color: var(--ink-white);
+  font-family: var(--font-body);
+}
+
+.board-hub {
+  --hub-h: clamp(3.3rem, 8.4vh, 4.8rem);
+  --hub-w: calc(var(--hub-h) * 0.866);
+  --hub-lap: 1;
+  position: absolute;
+  /* Must sit above trays/review (24-25) and below decision modals (30) defined in overlays.css. */
+  z-index: 26;
+  top: 50%;
+  right: clamp(0.5rem, 1.5vw, 1.6rem);
+  width: var(--hub-w);
+  height: var(--hub-h);
+  transform: translateY(-50%);
+}
+/* Matches .brand-mark.small (lobby.css) specificity and cascade order so its fixed 1.85rem doesn't override --hub-h sizing. */
+.hub-brand {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: var(--hub-w);
+  height: var(--hub-h);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  filter: drop-shadow(0 7px 20px rgba(0, 0, 0, 0.62));
+}
+.hub-brand .brand-mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scale(1.0825, 1.0625);
+}
+.hub-brand:hover,
+.hub-brand:focus-visible {
+  filter: drop-shadow(0 7px 22px rgba(0, 0, 0, 0.66)) brightness(1.12);
+}
+.hub-face {
+  position: absolute;
+  --hub-dx: 0px;
+  --hub-dy: 0px;
+  top: 50%;
+  left: 50%;
+  width: var(--hub-w);
+  height: var(--hub-h);
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: var(--hairline-strong);
+  clip-path: url(#hub-hex);
+  color: var(--mist);
+  cursor: pointer;
+  isolation: isolate;
+  transform: translate(calc(-50% + var(--hub-dx)), calc(-50% + var(--hub-dy)));
+  filter: drop-shadow(0 5px 14px rgba(0, 0, 0, 0.5));
+  transition:
+    background 140ms ease,
+    color 140ms ease;
+}
+/* z-index: -1 relies on .hub-face having isolation: isolate so the fill sits over the rim background but under cell contents. */
+.hub-face::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 1.5px;
+  background: #0f0f11;
+  clip-path: url(#hub-hex);
+  transition: background 140ms ease;
+}
+.hub-history {
+  --hub-dx: calc(var(--hub-w) * -0.5 * var(--hub-lap));
+  --hub-dy: calc(var(--hub-h) * -0.75 * var(--hub-lap));
+}
+.hub-trace {
+  --hub-dx: calc(var(--hub-w) * -0.5 * var(--hub-lap));
+  --hub-dy: calc(var(--hub-h) * 0.75 * var(--hub-lap));
+}
+.hub-command {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: var(--hub-w);
+  height: var(--hub-h);
+  transform: translate(calc(-50% + var(--hub-w) * -1 * var(--hub-lap)), -50%);
+}
+.hub-command > * {
+  position: static;
+  width: 100%;
+  height: 100%;
+  transform: none;
+}
+.hub-face:hover,
+.hub-face:focus-visible,
+.hub-face[aria-pressed="true"] {
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--ink-white);
+}
+.hub-face[aria-pressed="true"]::before {
+  background: color-mix(in srgb, #ffffff 13%, #0f0f11);
+}
+.hub-face svg {
+  width: 1.2rem;
+  height: 1.2rem;
+}
+.hub-face.end-turn-button,
+.hub-face.hub-waiting {
+  min-width: 0;
+  padding: 0 12%;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  color: var(--parchment);
+  font: 700 0.6rem/1.25 var(--font-display);
+  letter-spacing: 0.06em;
+  text-align: center;
+  text-transform: uppercase;
+}
+.hub-face.end-turn-button.end-turn-ready {
+  background: var(--ember-bright);
+  color: #fff;
+}
+.hub-face.end-turn-button.end-turn-ready::before {
+  background: color-mix(in srgb, var(--ember) 62%, #0f0f11);
+}
+.hub-face.end-turn-button.end-turn-ready:hover,
+.hub-face.end-turn-button.end-turn-ready:focus-visible {
+  background: rgba(255, 255, 255, 0.92);
+}
+.hub-face.end-turn-button.end-turn-ready:hover::before,
+.hub-face.end-turn-button.end-turn-ready:focus-visible::before {
+  background: color-mix(in srgb, var(--ember) 88%, #0f0f11);
+}
+.hub-face.hub-waiting {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--mist);
+  cursor: default;
+}
+.hub-face.hub-waiting::before {
+  background: #131316;
+}
+.turn-status {
+  --turn-gap: 1.3rem;
+
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: 50%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: baseline;
+  column-gap: var(--turn-gap);
+  margin: 0;
+  color: var(--parchment);
+  font: 700 0.86rem var(--font-display);
+  letter-spacing: 0.08em;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.75);
+  text-transform: uppercase;
+  pointer-events: none;
+  transform: translate(-50%, -50%);
+  white-space: nowrap;
+}
+.turn-status span {
+  text-align: right;
+}
+.turn-status b {
+  position: relative;
+  font: inherit;
+  text-align: left;
+}
+.turn-status b::before {
+  content: "·";
+  position: absolute;
+  left: calc(var(--turn-gap) / -2);
+  color: var(--mist);
+  font-weight: 400;
+  transform: translateX(-50%);
+}
+.turn-limit {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  margin-top: 0.15rem;
+  color: var(--mist);
+  font-size: 0.72em;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  text-transform: none;
+  transform: translateX(-50%);
+}
+
+.topbar {
+  position: absolute;
+  z-index: 40;
+  top: 0.65rem;
+  right: 0.65rem;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.4rem 0.6rem;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 10px;
+  background: rgba(10, 10, 11, 0.82);
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.5);
+}
+.actions-heading button {
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.03);
+  color: var(--mist);
+  cursor: pointer;
+}
+.actions-heading button:hover {
+  border-color: var(--flag);
+  background: color-mix(in srgb, var(--flag) 16%, transparent);
+  color: var(--parchment);
+}
+.actions-heading svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}

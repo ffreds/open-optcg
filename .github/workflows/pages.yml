@@ -1,0 +1,116 @@
+name: Deploy hosted app
+
+# The hosted copy of the app, on GitHub Pages. Card images and printed text are
+# fetched in CI (cached across runs so only new cards are downloaded when a set
+# lands) and served beside the page under `/art/` (`--external-art`) with the
+# printed text inlined (`--with-text`). Nothing of Bandai's is committed to the
+# repository.
+#
+# If Bandai cannot be reached and no cached pack is present, the build falls
+# back to the asset-free page that asks for a pack, rather than blocking
+# deploys.
+#
+# Pages has to be switched on once in the repository settings, with "GitHub
+# Actions" as the source; until then this workflow fails at the deploy step.
+
+on:
+  push:
+    branches: [main]
+  # A new `model-*` release redeploys with its model; a dated app release
+  # rebuilds the same page, which is harmless.
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  # actions: read lists this run's artifacts, for the wait before deploying.
+  actions: read
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The learned opponent: the newest `model-*` release's pack, published
+      # beside the page as learned-model.json rather than inlined, so the page
+      # draws first and fetches it after (packages/web/src/learned-model.ts).
+      # See ml/README.md for publishing one.
+      - run: pnpm model:fetch
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+      # Cache the fetched WebP art and printed-text.json across deploys so a
+      # push only downloads cards added since the previous run. Keyed on the
+      # generated card files and sealed expansions list; restore-keys lets a
+      # new set start from the previous run's cache instead of re-fetching all
+      # 2,000+ images.
+      - uses: actions/cache@v4
+        with:
+          path: |
+            hosted-assets/art
+            hosted-assets/text
+          key: hosted-assets-${{ hashFiles('packages/cards/src/generated*.ts', 'packages/decks/src/sealed*.ts') }}
+          restore-keys: |
+            hosted-assets-
+      - name: Fetch card art and printed text
+        id: assets
+        run: |
+          if pnpm assets:download --text-only --output=hosted-assets/text \
+            && pnpm art:download --all --output=hosted-assets/art \
+            && pnpm art:download SEALED --output=hosted-assets/art \
+            && pnpm art:download BOOSTERS --output=hosted-assets/art; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          elif [ -f hosted-assets/text/printed-text.json ] && [ -d hosted-assets/art/all ]; then
+            echo "Bandai fetch failed; using cached assets"
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "Bandai fetch failed with no cache; building without card assets"
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Build main page
+        run: |
+          flags="--external-model"
+          if [ "${{ steps.assets.outputs.ready }}" = "true" ]; then
+            flags="$flags --with-art=hosted-assets/art --external-art --with-text=hosted-assets/text/printed-text.json"
+          fi
+          pnpm web:build $flags
+      - run: |
+          mkdir -p site
+          cp dist/open-optcg.html site/index.html
+          if [ -d dist/art ]; then cp -r dist/art site/art; fi
+          if [ -f dist/learned-model.json ]; then cp dist/learned-model.json site/; fi
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      # deploy-pages looks the artifact up straight away, and GitHub's
+      # artifact listing can lag the upload: the lookup then finds none and
+      # the deploy fails ("No artifacts named github-pages"), though a rerun
+      # passes. So wait, up to two minutes, until the run lists it; drop this
+      # once deploy-pages retries the lookup itself.
+      - run: |
+          for i in $(seq 60); do
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/artifacts" \
+              --jq '.artifacts[].name' | grep -qx github-pages && exit 0
+            sleep 2
+          done
+          echo "github-pages artifact still not listed; deploying anyway"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - id: deployment
+        uses: actions/deploy-pages@v5

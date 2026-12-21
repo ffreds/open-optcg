@@ -1,0 +1,1396 @@
+.decision-modal {
+  position: fixed;
+  z-index: 30;
+  top: 50%;
+  left: 50%;
+  width: min(50rem, calc(100vw - 2rem));
+  max-height: min(33rem, calc(100vh - 5rem));
+  padding: clamp(1.3rem, 3vw, 2.2rem);
+  overflow: auto;
+  transform: translate(-50%, -50%);
+  border: 1px solid var(--editor-border);
+  border-radius: 14px;
+  background: var(--editor-paper);
+  color: var(--editor-ink);
+  box-shadow:
+    0 0 0 100vmax rgba(20, 17, 12, 0.55),
+    var(--lift-sealed);
+}
+.choice-modal-close {
+  position: sticky;
+  z-index: 2;
+  top: 0;
+  float: right;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--editor-border);
+  border-radius: 6px;
+  background: var(--editor-field);
+  color: var(--editor-muted);
+  cursor: pointer;
+}
+.choice-modal-close:hover {
+  border-color: var(--ember);
+  color: var(--editor-ink);
+}
+.waiting-modal .choice-modal-close {
+  position: absolute;
+  top: clamp(1.3rem, 3vw, 2.2rem);
+  right: clamp(1.3rem, 3vw, 2.2rem);
+}
+.choice-modal-close svg,
+.review-choice-button svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.review-choice-button {
+  position: fixed;
+  z-index: 24;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid var(--ember-bright);
+  border-radius: 7px;
+  background: #181719;
+  box-shadow: var(--lift-lifted);
+  color: var(--parchment);
+  font: 700 0.72rem var(--font-display);
+  cursor: pointer;
+}
+.decision-modal::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 4px;
+  border-radius: 14px 14px 0 0;
+  background: linear-gradient(90deg, transparent, var(--ember), transparent);
+}
+.decision-modal .actions-heading {
+  justify-content: center;
+  border: 0;
+  text-align: center;
+}
+.decision-modal .actions-heading h2 {
+  color: var(--editor-ink);
+  font-size: clamp(1.5rem, 3vw, 2.1rem);
+  font-weight: 800;
+}
+.decision-modal .effect-clause {
+  margin: 0.4rem auto 0;
+  max-width: 46rem;
+  color: var(--editor-muted);
+  font-size: 0.85rem;
+  line-height: 1.45;
+  text-align: center;
+}
+.decision-modal .effect-clause b {
+  margin-right: 0.35rem;
+  color: var(--ember-deep);
+  font-weight: 800;
+}
+.action-choice-cell {
+  position: relative;
+  display: flex;
+}
+.action-choice-cell > .action-button {
+  flex: 1;
+  width: 100%;
+}
+.choice-inspect {
+  position: absolute;
+  top: 0.35rem;
+  right: 0.35rem;
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  padding: 0;
+  border: 1px solid var(--editor-line);
+  border-radius: 50%;
+  background: var(--editor-field);
+  color: var(--editor-ink);
+  cursor: pointer;
+}
+.choice-inspect:hover,
+.choice-inspect:focus-visible {
+  border-color: var(--ember);
+  color: var(--ember-deep);
+}
+.choice-inspect i {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.decision-modal .effect-step {
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid color-mix(in srgb, var(--ember) 45%, var(--editor-line));
+  border-radius: 7px;
+  background: color-mix(in srgb, var(--ember) 8%, var(--editor-field));
+  text-align: left;
+}
+.decision-modal .effect-step .eyebrow {
+  margin: 0 0 0.3rem;
+  color: var(--ember-deep);
+}
+.decision-modal .effect-step strong,
+.decision-modal .effect-step span {
+  display: block;
+}
+.decision-modal .effect-step strong {
+  color: var(--editor-ink);
+  font-size: 0.9rem;
+}
+.decision-modal .effect-step span {
+  margin-top: 0.25rem;
+  color: var(--editor-muted);
+  font-size: 0.72rem;
+  line-height: 1.45;
+}
+.decision-modal .look-notice {
+  /* Clears the right-floated modal close button so the strip border does not run behind it. */
+  clear: right;
+  margin-top: 1rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--editor-line);
+  border-radius: 7px;
+  background: var(--editor-field);
+  text-align: left;
+}
+.decision-modal .look-notice .eyebrow {
+  margin: 0 0 0.5rem;
+}
+.decision-modal .look-notice-cards {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  padding-bottom: 0.25rem;
+}
+.decision-modal .look-notice-cards .game-card {
+  flex: 0 0 auto;
+  height: clamp(5rem, 18vh, 8rem);
+  width: auto;
+  max-height: none;
+  pointer-events: none;
+}
+.look-notice-modal #dismiss-look {
+  margin-top: 1.2rem;
+  width: 100%;
+}
+.decision-modal .bottom-order-note {
+  margin: 1rem 0 0.6rem;
+  color: var(--editor-muted);
+  font-size: 0.82rem;
+}
+.decision-modal .bottom-order {
+  display: flex;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0 0 0.25rem;
+  overflow-x: auto;
+  list-style: none;
+}
+.decision-modal .bottom-order-slot {
+  display: grid;
+  gap: 0.35rem;
+  justify-items: center;
+}
+.decision-modal .bottom-order .game-card {
+  flex: 0 0 auto;
+  height: clamp(5rem, 18vh, 8rem);
+  width: auto;
+  max-height: none;
+  pointer-events: none;
+}
+.decision-modal .bottom-order-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  color: var(--editor-muted);
+  font-size: 0.78rem;
+}
+.decision-modal .bottom-order-move {
+  border: 1px solid var(--editor-border);
+  border-radius: 6px;
+  background: var(--editor-field);
+  color: var(--editor-ink);
+  cursor: pointer;
+  padding: 0.05rem 0.4rem;
+}
+.decision-modal .bottom-order-move:hover:not(:disabled) {
+  border-color: var(--ember);
+}
+.decision-modal .bottom-order-move:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.decision-modal .action-list.bottom-order-confirm {
+  grid-template-columns: 1fr;
+}
+.decision-modal .action-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.8rem;
+  margin-top: 1.4rem;
+}
+.decision-modal .action-button {
+  min-height: 4.2rem;
+  align-content: center;
+  border-color: var(--editor-border);
+  background: var(--editor-field);
+  color: var(--editor-ink);
+  text-align: center;
+}
+.decision-modal .action-button:hover {
+  border-color: var(--ember);
+  background: var(--editor-paper);
+}
+.decision-modal .action-button span {
+  color: var(--editor-muted);
+}
+.decision-modal .action-button.secondary {
+  border-color: var(--editor-border);
+  background: transparent;
+  color: var(--editor-muted);
+}
+.don-quantity {
+  width: fit-content;
+  display: grid;
+  grid-template-columns: 2.5rem 3rem 2.5rem;
+  align-items: center;
+  margin: 1.2rem auto 0;
+  border: 1px solid var(--editor-border);
+  border-radius: 7px;
+  overflow: hidden;
+  background: var(--editor-field);
+}
+.don-quantity button {
+  width: 2.5rem;
+  height: 2.5rem;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  color: var(--editor-ink);
+  cursor: pointer;
+}
+.don-quantity button:hover:not(:disabled) {
+  background: var(--editor-paper);
+  color: var(--ember-deep);
+}
+.don-quantity button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+.don-quantity output {
+  display: grid;
+  align-self: stretch;
+  place-items: center;
+  border-right: 1px solid var(--editor-border);
+  border-left: 1px solid var(--editor-border);
+  color: var(--editor-ink);
+  font: 700 1rem var(--font-display);
+}
+.don-pool-row .don-quantity {
+  margin: 0;
+}
+.don-pool-list {
+  display: grid;
+  gap: 0.4rem;
+  margin: 0.9rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+.don-pool-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.45rem 0.6rem;
+  border: 1px solid var(--editor-border);
+  border-radius: 8px;
+  background: var(--editor-field);
+}
+.don-pool-row.taking {
+  border-color: color-mix(in srgb, var(--ember) 55%, var(--editor-border));
+  background: color-mix(in srgb, var(--ember) 8%, var(--editor-field));
+}
+.don-pool-name {
+  display: grid;
+  gap: 0.1rem;
+  text-align: left;
+}
+.don-pool-name b {
+  color: var(--editor-ink);
+  font: 700 0.86rem var(--font-body);
+}
+.don-pool-name small {
+  color: var(--editor-muted);
+  font: 500 0.72rem var(--font-body);
+}
+.don-return-summary {
+  margin: 0.9rem 0 0;
+  color: var(--editor-muted);
+  font: 500 0.78rem var(--font-body);
+  text-align: center;
+}
+.don-return-summary b {
+  color: var(--editor-ink);
+  font: 700 0.78rem var(--font-body);
+}
+.action-button.don-return-confirm {
+  grid-column: 1 / -1;
+  justify-items: center;
+  border-color: var(--ember);
+  background: color-mix(in srgb, var(--ember) 16%, transparent);
+  text-align: center;
+}
+.action-button.don-return-confirm:disabled {
+  border-color: var(--editor-border);
+  background: transparent;
+  color: var(--editor-muted);
+  cursor: not-allowed;
+}
+
+.don-quantity svg {
+  width: 1rem;
+  height: 1rem;
+}
+.decision-modal.targeting-bar {
+  top: auto;
+  bottom: 3.3rem;
+  left: 0.9rem;
+  width: min(20rem, calc(100vw - 1.8rem));
+  max-height: none;
+  padding: 0.8rem 0.95rem;
+  transform: none;
+  box-shadow: var(--lift-lifted);
+}
+.decision-modal.targeting-bar .actions-heading {
+  justify-content: space-between;
+  padding-bottom: 0.55rem;
+  text-align: left;
+}
+.decision-modal.targeting-bar .actions-heading h2 {
+  font-size: 1rem;
+}
+.decision-modal.targeting-bar .context-copy {
+  margin-top: 0.55rem;
+}
+.decision-modal.targeting-bar .action-list {
+  grid-template-columns: 1fr;
+  margin-top: 0.6rem;
+}
+.decision-modal.targeting-bar .action-button {
+  min-height: 0;
+  padding: 0.5rem;
+}
+.card-action-modal.target-picker {
+  width: min(52rem, calc(100vw - 1.5rem));
+  max-height: min(40rem, calc(100vh - 2rem));
+  padding: clamp(1rem, 2vw, 1.6rem);
+}
+.decision-modal .action-list.target-picker-list {
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  margin-top: 1rem;
+}
+.decision-modal .action-list.target-picker-list .action-button {
+  text-align: left;
+}
+.decision-modal .action-list.target-picker-list .picker-back {
+  grid-column: 1 / -1;
+  min-height: 3rem;
+  text-align: center;
+}
+
+.card-action-overview {
+  display: grid;
+  grid-template-columns: auto minmax(7rem, 0.62fr) minmax(0, 1.6fr);
+  gap: clamp(0.7rem, 1.8vw, 1.2rem);
+  align-items: start;
+  margin-top: 0.6rem;
+  text-align: left;
+}
+.card-action-modal .card-action-overview {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+}
+.card-action-modal .selection-card-preview {
+  grid-row: 1 / 3;
+}
+.card-action-modal .card-action-stats {
+  display: none;
+  grid-column: 2;
+}
+.card-action-modal .card-action-stats:has(.raised, .lowered, .power-breakdown) {
+  display: grid;
+}
+.card-action-modal .card-action-text {
+  grid-column: 2;
+  grid-row: 2;
+}
+.card-action-modal .card-action-stats .rule-types,
+.card-action-modal
+  .rule-stats
+  > span:not(.raised, .lowered, :has(.power-breakdown)),
+.card-action-modal .card-action-text > .card-text,
+.card-action-modal .card-action-text > h3 {
+  display: none;
+}
+.card-action-stats {
+  display: grid;
+  align-content: start;
+  gap: 0.4rem;
+}
+.card-action-stats .rule-stats {
+  grid-template-columns: minmax(0, 1fr);
+}
+.card-action-stats .rule-types {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.35rem;
+  margin-top: 0;
+  padding: 0.5rem;
+  border: 1px solid var(--editor-border);
+  border-radius: 7px;
+  background: var(--editor-field);
+}
+/* Long selector is intentional to outrank .decision-modal .rule-types b later in this file. */
+.card-action-modal .card-action-stats .rule-types b {
+  background: var(--editor-paper);
+}
+.card-action-text {
+  align-self: stretch;
+  display: flex;
+  min-height: 0;
+  flex-direction: column;
+}
+.card-action-text p {
+  margin: 0 0 0.5rem;
+}
+.card-action-text .action-list {
+  min-height: 0;
+  margin-top: 0.9rem;
+  overflow-y: auto;
+  padding-right: 0.25rem;
+}
+.card-action-modal .actions-heading {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.card-action-modal .actions-heading h2 {
+  grid-column: 2;
+  text-align: center;
+  color: var(--ember);
+  font: 500 0.68rem/1.2 var(--font-mono);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.card-action-modal .actions-heading button {
+  grid-column: 3;
+  justify-self: end;
+}
+.selection-card-preview .game-card {
+  height: clamp(14rem, 68vh, 34rem);
+  width: auto;
+  max-height: none;
+  pointer-events: none;
+}
+/* minmax(0, 1fr) is required instead of 1fr so the row shrinks below content height and delegates overflow to inner scrollers. */
+.card-action-modal:not(.target-picker):not(.targeting-bar) {
+  width: min(50rem, calc(100vw - 1.5rem));
+  max-height: min(46rem, calc(100vh - 2rem));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  padding: clamp(0.9rem, 1.8vw, 1.4rem);
+  overflow: hidden;
+}
+.card-action-modal:not(.target-picker):not(.targeting-bar)
+  .card-action-overview {
+  min-height: 0;
+}
+.card-action-modal .card-action-stats {
+  align-self: stretch;
+  min-height: 0;
+  overflow-y: auto;
+}
+.card-action-modal .context-actions {
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+}
+.card-action-modal .context-actions .action-button {
+  min-height: 3.2rem;
+  align-content: start;
+  text-align: left;
+}
+.card-action-modal .context-actions .action-button.context-action-plain {
+  min-height: 3.4rem;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+}
+.card-action-modal .context-actions .action-button.context-action-plain b {
+  font-size: 0.85rem;
+}
+.card-action-modal .context-actions .action-button.play-card,
+.card-action-modal .context-actions .action-button.target-group.attack {
+  border-color: color-mix(in srgb, var(--state-playable) 55%, #2f7a55);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--state-playable) 30%, var(--editor-field)),
+    var(--editor-field) 46%
+  );
+}
+.card-action-modal .context-actions .action-button.play-card:hover,
+.card-action-modal .context-actions .action-button.play-card:focus-visible,
+.card-action-modal .context-actions .action-button.target-group.attack:hover,
+.card-action-modal
+  .context-actions
+  .action-button.target-group.attack:focus-visible {
+  border-color: color-mix(in srgb, var(--state-playable) 75%, #2f7a55);
+  background: color-mix(in srgb, var(--state-playable) 30%, white);
+}
+.card-action-modal .target-card-choice {
+  min-height: 7.5rem;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  gap: 0.25rem 0.7rem;
+  align-items: center;
+  text-align: left;
+}
+.card-action-modal .target-card-choice .game-card {
+  height: 6rem;
+  width: auto;
+  max-height: none;
+  grid-row: 1 / -1;
+  pointer-events: none;
+}
+.decision-modal .rule-card,
+.decision-modal .rule-card h2,
+.decision-modal .rule-stats > span > b {
+  color: var(--editor-ink);
+}
+.decision-modal .rule-stats > .raised > b {
+  color: var(--kw-alert);
+}
+.decision-modal .rule-stats > .lowered > b {
+  color: color-mix(in srgb, var(--kw-ability) 72%, #222);
+}
+.decision-modal .rule-stats > span > small {
+  color: var(--editor-muted);
+}
+.decision-modal .rule-card .eyebrow,
+.decision-modal .rule-card h3 {
+  color: color-mix(in srgb, var(--flag) 78%, #222);
+}
+.decision-modal .rule-card p,
+.decision-modal .rule-stats > span,
+.decision-modal .card-text {
+  color: var(--editor-muted);
+}
+.decision-modal .rule-stats > span {
+  border-color: var(--editor-border);
+  background: var(--editor-field);
+}
+.decision-modal .rule-types small {
+  color: var(--editor-muted);
+}
+.decision-modal .rule-types > span,
+.decision-modal .rule-types b {
+  color: var(--editor-ink);
+}
+.decision-modal .rule-types b {
+  border-color: var(--editor-border);
+  background: var(--editor-field);
+}
+.decision-modal .power-breakdown {
+  border-color: var(--editor-border);
+  background: var(--editor-field);
+}
+.decision-modal .power-breakdown > div,
+.decision-modal .power-breakdown small {
+  color: var(--editor-muted);
+}
+.decision-modal .power-breakdown b {
+  color: var(--editor-ink);
+}
+.decision-modal .power-breakdown .positive b {
+  color: var(--ember-deep);
+}
+.decision-modal .context-copy {
+  color: var(--editor-muted);
+}
+.decision-modal .waiting {
+  color: var(--editor-muted);
+}
+.decision-modal .waiting h2,
+.decision-modal .result h2,
+.decision-modal .opponent-action-content h2 {
+  color: var(--editor-ink);
+}
+.decision-modal .action-list.card-choice-list {
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+}
+.decision-modal .action-button.action-card-choice {
+  min-height: 13rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  padding: 0.75rem;
+}
+.decision-modal .action-card-choice .game-card {
+  height: clamp(6rem, 22vh, 9.5rem);
+  width: auto;
+  max-height: none;
+  pointer-events: none;
+}
+.decision-modal .action-card-choice > b {
+  font-size: 0.72rem;
+}
+.decision-modal .action-button.mulligan-keep,
+.decision-modal .action-button.effect-add {
+  border-color: color-mix(in srgb, var(--state-playable) 55%, #2f7a55);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--state-playable) 30%, var(--editor-field)),
+    var(--editor-field) 46%
+  );
+}
+.decision-modal .action-button.mulligan-keep:hover,
+.decision-modal .action-button.effect-add:hover,
+.decision-modal .action-button.mulligan-keep:focus-visible,
+.decision-modal .action-button.effect-add:focus-visible {
+  border-color: color-mix(in srgb, var(--state-playable) 75%, #2f7a55);
+  background: color-mix(in srgb, var(--state-playable) 30%, white);
+}
+.decision-modal .action-button.mulligan-redraw,
+.decision-modal .action-button.effect-pass,
+.decision-modal .action-button.trigger-pass {
+  border-color: color-mix(in srgb, var(--state-damage) 55%, #a5352c);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--state-damage) 28%, var(--editor-field)),
+    var(--editor-field) 46%
+  );
+}
+.decision-modal .action-button.mulligan-redraw:hover,
+.decision-modal .action-button.effect-pass:hover,
+.decision-modal .action-button.mulligan-redraw:focus-visible,
+.decision-modal .action-button.effect-pass:focus-visible {
+  border-color: color-mix(in srgb, var(--state-damage) 75%, #a5352c);
+  background: color-mix(in srgb, var(--state-damage) 30%, white);
+}
+.decision-modal .action-button.trigger-pass,
+.decision-modal .action-button.pass {
+  grid-column: 1 / -1;
+}
+.decision-modal .action-button.counter-extra {
+  border-color: var(--editor-border);
+  background: var(--editor-canvas);
+  color: color-mix(in srgb, var(--editor-ink) 55%, transparent);
+  filter: saturate(0.5);
+}
+.decision-modal .action-button.counter-extra:hover,
+.decision-modal .action-button.counter-extra:focus-visible {
+  border-color: var(--flag);
+  color: var(--editor-ink);
+  filter: saturate(0.85);
+}
+.decision-modal .action-button.counter-resolve-ready {
+  border-color: color-mix(in srgb, var(--state-playable) 70%, #2f7a55);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--state-playable) 34%, var(--editor-field)),
+    var(--editor-field) 46%,
+    color-mix(in srgb, var(--state-playable) 22%, var(--editor-field))
+  );
+}
+.mulligan-hand-preview {
+  display: flex;
+  align-items: end;
+  justify-content: center;
+  gap: clamp(0.25rem, 1vw, 0.7rem);
+  margin-top: 1.3rem;
+}
+.mulligan-hand-preview .game-card {
+  height: clamp(6rem, 22vh, 9.5rem);
+  width: auto;
+  max-height: none;
+  pointer-events: none;
+}
+.mulligan-card-text {
+  display: none;
+}
+.mulligan-card-inspect {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  transition: transform 0.15s var(--ease-snap);
+}
+.mulligan-card-inspect:hover,
+.mulligan-card-inspect:focus-visible {
+  transform: translateY(-4px);
+}
+
+.trigger-context {
+  margin-top: 0.9rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgba(199, 106, 56, 0.35);
+  border-radius: 10px;
+  background: rgba(199, 106, 56, 0.07);
+}
+.trigger-context .eyebrow {
+  margin-bottom: 0.35rem;
+}
+.trigger-context > div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.trigger-context strong {
+  color: #fff;
+  font: 700 1rem var(--font-display);
+}
+.trigger-context span {
+  color: var(--fog);
+  font: 0.62rem var(--font-mono);
+}
+.trigger-context > p:last-child {
+  margin: 0.5rem 0 0;
+  color: var(--mist);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+
+.battle-context {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.9rem;
+  padding: 0.85rem 1rem;
+  border-block: 1px solid rgba(255, 255, 255, 0.14);
+}
+.battle-context > div {
+  min-width: 0;
+  display: grid;
+  gap: 0.15rem;
+}
+.battle-context > div:last-child {
+  text-align: right;
+}
+.battle-context span,
+.battle-context small {
+  color: var(--fog);
+  font: 0.58rem var(--font-mono);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+.battle-context strong {
+  overflow: hidden;
+  font: 700 0.9rem var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.battle-context b {
+  color: var(--editor-ink);
+  font: 600 1.15rem var(--font-mono);
+}
+.battle-context i {
+  color: var(--state-damage);
+}
+.opponent-counter-cards {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-top: 0.65rem;
+}
+.opponent-counter-cards > span {
+  align-self: center;
+  width: 5.2rem;
+  flex: 0 0 5.2rem;
+  color: var(--fog);
+  font: 0.6rem/1.45 var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.counter-chip {
+  width: 17rem;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: 2.65rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.35rem 0.55rem 0.35rem 0.35rem;
+  border: 1px solid rgba(140, 201, 255, 0.42);
+  border-radius: 6px;
+  background: rgba(38, 70, 96, 0.42);
+}
+.counter-chip-art {
+  width: 2.65rem;
+  aspect-ratio: 0.71;
+  border-radius: 4px;
+  background: var(--art-card-back) center / cover no-repeat;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.48);
+}
+.counter-chip.has-art .counter-chip-art {
+  background-image: var(--counter-art);
+}
+.counter-chip-label {
+  min-width: 0;
+  display: grid;
+  gap: 0.18rem;
+}
+.counter-chip-label strong {
+  overflow: hidden;
+  color: #fff;
+  font: 700 0.78rem/1.2 var(--font-display);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.counter-chip-label small {
+  color: var(--fog);
+  font: 0.58rem var(--font-mono);
+  letter-spacing: 0.08em;
+}
+.counter-chip > b {
+  min-width: 2.6rem;
+  padding: 0.28rem 0.35rem;
+  border-radius: 4px;
+  background: #dcefff;
+  color: #0b1822;
+  font: 800 0.82rem var(--font-mono);
+  text-align: center;
+}
+
+.battle-notice {
+  position: fixed;
+  z-index: 40;
+  top: 3.9rem;
+  left: 50%;
+  width: min(32rem, calc(100vw - 2rem));
+  padding: 0.7rem 1.1rem;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.1rem 0.8rem;
+  transform: translateX(-50%);
+  border: 1px solid var(--rigging);
+  border-left: 4px solid var(--ember);
+  border-radius: 9px;
+  background: rgba(11, 11, 12, 0.96);
+  box-shadow: var(--lift-lifted);
+  animation: gl-notice-in 180ms ease-out;
+}
+.battle-notice #dismiss-battle-notice {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.45rem;
+  width: 1.8rem;
+  height: 1.8rem;
+  display: grid;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--fog);
+}
+.battle-notice #dismiss-battle-notice:hover,
+.battle-notice #dismiss-battle-notice:focus-visible {
+  border-color: rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+.battle-notice #dismiss-battle-notice svg {
+  width: 1rem;
+  height: 1rem;
+}
+.battle-notice > span {
+  grid-row: 1 / 3;
+  align-self: center;
+  color: var(--ember-bright);
+  font: 0.62rem var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+.battle-notice strong {
+  padding-right: 1.8rem;
+  color: #fff;
+  font: 700 0.92rem var(--font-display);
+}
+.battle-notice small {
+  color: var(--fog);
+  font: 0.6rem var(--font-mono);
+}
+.battle-notice .opponent-counter-cards {
+  grid-column: 1 / -1;
+  justify-content: flex-start;
+  padding-top: 0.25rem;
+}
+.battle-notice.defended,
+.battle-notice.blocked {
+  border-left-color: var(--blue);
+}
+.battle-notice.defended > span,
+.battle-notice.blocked > span {
+  color: var(--ember-bright);
+}
+.battle-notice.character-ko,
+.battle-notice.damage,
+.battle-notice.game-win {
+  border-left-color: var(--red);
+}
+.battle-notice.character-ko > span,
+.battle-notice.damage > span,
+.battle-notice.game-win > span {
+  color: var(--state-damage);
+}
+
+.opponent-action-modal {
+  --opponent-card-w: 5rem;
+  width: min(28rem, calc(100vw - 2rem));
+  display: grid;
+  /* Explicit minmax(0, 1fr) row prevents implicit auto sizing from clipping panel overflow instead of scrolling the body below. */
+  grid-template-rows: minmax(0, 1fr);
+  overflow: hidden;
+}
+.opponent-action-content {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  min-height: 0;
+  justify-items: center;
+  text-align: center;
+}
+.opponent-action-body {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  min-height: 0;
+  overflow-y: auto;
+}
+.opponent-action-footer {
+  display: grid;
+  justify-items: center;
+  width: 100%;
+  padding-top: 0.9rem;
+  border-top: 1px solid var(--editor-border);
+}
+.opponent-action-content h2 {
+  margin: 0.2rem 0 0.8rem;
+  color: #fff;
+  font: 800 1.8rem var(--font-display);
+}
+.opponent-action-steps {
+  width: 100%;
+  display: grid;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: 0.2rem 0 0.9rem;
+}
+.opponent-action-pair {
+  display: grid;
+  grid-template-columns:
+    var(--opponent-card-w) minmax(4.5rem, 7rem)
+    var(--opponent-card-w);
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.opponent-action-single {
+  display: grid;
+  grid-template-columns: var(--opponent-card-w) minmax(5rem, 12.5rem);
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.single-actions {
+  display: grid;
+  gap: 0.35rem;
+  align-content: center;
+}
+.single-action {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--ember-deep);
+  text-align: left;
+}
+.single-action b {
+  font: 650 0.82rem/1.3 var(--font-display);
+}
+.pair-direction {
+  display: grid;
+  justify-items: center;
+  gap: 0.2rem;
+  color: var(--ember-deep);
+  text-align: center;
+}
+.pair-direction-mark {
+  display: grid;
+  place-items: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--ember) 22%, transparent);
+}
+.pair-direction-mark svg {
+  width: 0.95rem;
+  height: 0.95rem;
+}
+.pair-direction b {
+  font: 650 0.7rem/1.25 var(--font-display);
+}
+.pair-direction i {
+  font: 700 1.1rem var(--font-display);
+  font-style: normal;
+  line-height: 0.8;
+}
+.opponent-cover-card .cover-stack {
+  display: grid;
+  place-items: center;
+  width: var(--opponent-card-w);
+  aspect-ratio: 0.71;
+}
+.opponent-cover-card .physical-card-back {
+  grid-area: 1 / 1;
+  width: calc(var(--opponent-card-w) * 0.64);
+  height: calc(var(--opponent-card-w) * 0.9);
+}
+.opponent-cover-card .physical-card-back:nth-of-type(2) {
+  transform: translate(0.28rem, -0.2rem) rotate(5deg);
+}
+.opponent-cover-card .physical-card-back:nth-of-type(3) {
+  transform: translate(0.56rem, -0.4rem) rotate(10deg);
+}
+.opponent-cover-card .physical-card-back:nth-of-type(4) {
+  transform: translate(0.84rem, -0.6rem) rotate(15deg);
+}
+.opponent-action-card {
+  flex: 0 0 var(--opponent-card-w);
+  min-width: 0;
+  display: grid;
+  gap: 0.35rem;
+  margin: 0;
+}
+.opponent-action-card .game-card {
+  width: var(--opponent-card-w);
+  height: auto;
+  max-height: none;
+  aspect-ratio: 0.71;
+  border-radius: 7px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.opponent-action-card .game-card:hover,
+.opponent-action-card .game-card:focus-visible {
+  border-color: var(--ember-bright);
+  outline: 2px solid color-mix(in srgb, var(--ember-bright) 65%, transparent);
+  outline-offset: 2px;
+}
+.opponent-action-card figcaption {
+  min-width: 0;
+  display: grid;
+  gap: 0.1rem;
+}
+.opponent-action-card figcaption span {
+  color: var(--editor-muted);
+  font: 0.5rem var(--font-mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.opponent-action-card figcaption small {
+  color: var(--ember-bright);
+  font: 0.62rem var(--font-mono);
+}
+.opponent-action-count {
+  position: absolute;
+  right: -0.35rem;
+  bottom: -0.35rem;
+  display: grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  border-radius: 999px;
+  background: var(--ember-deep);
+  color: #fff;
+  font: 700 0.7rem var(--font-mono);
+}
+.opponent-action-card .game-card,
+.opponent-cover-card .cover-stack {
+  position: relative;
+}
+.opponent-cover-card .opponent-action-count {
+  right: 0.35rem;
+  bottom: 0.6rem;
+}
+.decision-modal .opponent-action-card figcaption small {
+  color: var(--ember-deep);
+}
+.notice-step {
+  width: min(100%, 18rem);
+  display: grid;
+  text-align: left;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.5rem;
+  color: var(--mist);
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+.notice-step-mark {
+  display: grid;
+  place-items: center;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--ember) 16%, transparent);
+  color: var(--ember-deep);
+}
+.notice-step-mark svg {
+  width: 0.85rem;
+  height: 0.85rem;
+}
+.notice-covers {
+  display: flex;
+  align-items: center;
+  gap: 0.12rem;
+}
+.notice-covers .physical-card-back {
+  width: 0.95rem;
+  height: 1.34rem;
+  margin-right: -0.35rem;
+  padding: 1px;
+}
+.notice-covers .physical-card-back:last-of-type {
+  margin-right: 0;
+}
+.notice-covers b {
+  margin-left: 0.45rem;
+  color: var(--editor-muted);
+  font: 700 0.7rem var(--font-mono);
+}
+.physical-card-back.opponent-cover {
+  --back-tint: var(--mat-opp-tint);
+}
+.decision-modal .notice-step {
+  color: var(--editor-ink);
+}
+.opponent-action-content .primary {
+  min-width: 8rem;
+  margin-top: 1.1rem;
+}
+
+.result {
+  padding: 1.5rem 0;
+  text-align: center;
+}
+.result h2 {
+  margin: 0.2rem;
+  color: var(--parchment);
+  font: 800 2.2rem var(--font-display);
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+
+.hand-toggle,
+.opponent-hand-count {
+  display: none;
+}
+.hand-toggle {
+  position: absolute;
+  z-index: 24;
+  top: 50%;
+  left: 0.5rem;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.5rem 0.8rem 0.5rem 0.7rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: #121214;
+  box-shadow: var(--lift-lifted);
+  color: var(--parchment);
+  font: 700 0.72rem var(--font-display);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transform: translateY(-50%);
+}
+.hand-toggle svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.hand-toggle b {
+  min-width: 1.35rem;
+  padding: 0.12rem 0.38rem;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.12);
+  font: 600 0.74rem/1 var(--font-mono);
+  text-align: center;
+}
+.hand-toggle.hand-playable {
+  border-color: rgba(255, 255, 255, 0.85);
+  outline: 1.5px solid rgba(255, 255, 255, 0.85);
+  animation: gl-emit 1.7s ease-out infinite;
+}
+.opponent-hand-count {
+  position: absolute;
+  z-index: 8;
+  top: 0.4rem;
+  left: 0.6rem;
+  align-items: center;
+  gap: 0.3rem;
+  margin: 0;
+  padding: 0.2rem 0.5rem 0.2rem 0.4rem;
+  border: 1px solid var(--hairline-strong);
+  border-radius: 999px;
+  background: rgba(14, 14, 16, 0.82);
+  color: var(--parchment);
+  font: 600 0.62rem/1 var(--font-mono);
+}
+.opponent-hand-count svg {
+  width: 0.8rem;
+  height: 0.8rem;
+  opacity: 0.7;
+}
+.opponent-hand-toggle {
+  font-family: var(--font-mono);
+  cursor: pointer;
+}
+.opponent-hand-toggle:hover,
+.opponent-hand-toggle:focus-visible {
+  border-color: rgba(255, 255, 255, 0.55);
+  color: #fff;
+}
+.hand-sheet-backdrop {
+  align-items: end;
+  padding: 0;
+}
+.hand-sheet {
+  --editor-paper: #fbf9f5;
+  --editor-field: #f3f0e9;
+  --editor-border: #d8d1c5;
+  --editor-ink: #221f1a;
+  --editor-muted: #6b6257;
+  position: relative;
+  width: 100%;
+  max-height: calc(100dvh - 2.5rem);
+  overflow-y: auto;
+  padding: 0.9rem 0.9rem 1.1rem;
+  border-top: 4px solid var(--flag);
+  border-radius: 14px 14px 0 0;
+  background: var(--editor-paper);
+  color: var(--editor-ink);
+  box-shadow: var(--lift-sealed);
+}
+.hand-sheet > header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  margin: 0 2.5rem 0.75rem 0;
+}
+.hand-sheet > header .eyebrow {
+  margin: 0;
+}
+.hand-sheet > header span,
+.hand-sheet-empty {
+  color: var(--editor-muted);
+  font: 0.72rem var(--font-mono);
+}
+.hand-sheet-empty {
+  margin: 0.5rem 0;
+}
+.hand-sheet-cards {
+  display: grid;
+  gap: 0.8rem;
+  /* Padding prevents the scroll container overflow edge from clipping card frames and lift offsets. */
+  padding: 0.3rem 0.25rem;
+}
+.hand-sheet-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.7rem;
+  align-items: start;
+  padding-bottom: 0.8rem;
+  border-bottom: 1px solid var(--editor-border);
+}
+.hand-sheet-entry:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+.hand-sheet-entry .game-card {
+  width: 100%;
+  height: auto;
+  max-height: none;
+  aspect-ratio: 0.71;
+}
+.hand-sheet-text {
+  min-width: 0;
+  color: var(--editor-ink);
+}
+.hand-sheet-text strong {
+  display: block;
+  margin-bottom: 0.3rem;
+  font: 700 0.9rem/1.2 var(--font-display);
+}
+.hand-sheet-text p {
+  margin: 0.2rem 0 0;
+  color: var(--editor-ink);
+  font-size: 0.78rem;
+  line-height: 1.5;
+}
+.hand-sheet-text .card-text-missing {
+  color: var(--editor-muted);
+}
+.hand-sheet-cards .game-card.selected-source {
+  transform: none;
+}
+.hand-sheet-actions {
+  grid-column: 1 / -1;
+  margin-top: 0.6rem;
+}
+.hand-sheet .action-button {
+  min-height: 2.8rem;
+  align-content: center;
+  border-color: var(--editor-border);
+  background: var(--editor-field);
+  color: var(--editor-ink);
+  text-align: center;
+}
+.hand-sheet .action-button:hover,
+.hand-sheet .action-button:focus-visible {
+  border-color: var(--ember);
+  background: var(--editor-paper);
+}
+.hand-sheet .action-button span {
+  color: var(--editor-muted);
+}
+.hand-sheet .action-button.play-card {
+  border-color: color-mix(in srgb, var(--state-playable) 55%, #2f7a55);
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--state-playable) 30%, var(--editor-field)),
+    var(--editor-field) 46%
+  );
+}
+.hand-sheet .action-button.play-card:hover,
+.hand-sheet .action-button.play-card:focus-visible {
+  border-color: color-mix(in srgb, var(--state-playable) 75%, #2f7a55);
+  background: color-mix(in srgb, var(--state-playable) 30%, white);
+}
+.hand-sheet .action-button.target-card-choice .game-card {
+  display: none;
+}

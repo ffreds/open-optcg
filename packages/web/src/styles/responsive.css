@@ -1,0 +1,598 @@
+@media (max-width: 1180px) {
+  .player-board {
+    padding-inline: 1rem;
+  }
+  .impact-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card-impact + .card-impact {
+    margin-top: 1rem;
+  }
+}
+
+@media (min-width: 761px) and (max-height: 700px) {
+  .game-shell {
+    --card-h: clamp(2.6rem, 9vh, 5.4rem);
+  }
+}
+
+@media (max-height: 940px) and (min-width: 761px) {
+  .setup-shell {
+    gap: 1.5rem;
+    --shell-pad-x: clamp(1rem, 4vw, 3rem);
+    --shell-pad-y: 1.5rem;
+  }
+  .setup-form {
+    gap: 0.95rem;
+    padding: 1.4rem clamp(1.25rem, 3vw, 2.2rem);
+  }
+  .setup-form .primary {
+    padding-block: 0.7rem;
+  }
+}
+@media (max-height: 820px) and (min-width: 761px) {
+  .setup-shell {
+    gap: 0.9rem;
+    --shell-pad-x: clamp(1rem, 4vw, 3rem);
+    --shell-pad-y: 0.9rem;
+  }
+  .setup-form {
+    gap: 0.8rem;
+    padding: 1.1rem clamp(1.25rem, 3vw, 2.2rem);
+  }
+}
+@media (max-width: 760px) and (min-width: 561px) and (max-height: 800px) {
+  .setup-form {
+    gap: 0.8rem;
+  }
+  .setup-form .primary {
+    padding-block: 0.7rem;
+  }
+}
+@media (max-width: 560px) {
+  .deck-columns {
+    grid-template-columns: 1fr;
+  }
+  .deck-builds-body {
+    grid-template-columns: 1fr;
+  }
+  .deck-builds-list {
+    max-height: 13rem;
+  }
+  .deck-build-detail {
+    max-height: none;
+    overflow: visible;
+  }
+  .deck-build-detail-actions,
+  .deck-build-detail-actions .primary {
+    width: 100%;
+    justify-content: center;
+  }
+  .deck-build-strip {
+    grid-template-columns: repeat(auto-fill, minmax(3.9rem, 1fr));
+  }
+  .lobby-columns {
+    grid-template-columns: 1fr auto 1fr;
+    align-items: start;
+  }
+  .lobby-hub.board-hub {
+    position: static;
+    display: flex;
+    justify-content: center;
+    width: auto;
+    height: auto;
+    margin-top: calc(var(--hub-h) * 0.75 + 0.5rem);
+    transform: none;
+  }
+  .lobby-hub .hub-face,
+  .lobby-hub .hub-command {
+    position: static;
+    width: var(--hub-w);
+    height: var(--hub-h);
+    transform: none;
+  }
+  .lobby-hub .hub-brand {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .game-shell {
+    --hand-h: clamp(3.4rem, 12vh, 7rem);
+  }
+  .player-board {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+  .self-board {
+    grid-template-rows: minmax(0, 1fr) auto;
+  }
+  .opponent-board {
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+  .mat-frame {
+    justify-items: center;
+  }
+  .self-board .mat-frame {
+    grid-area: 1 / 1;
+  }
+  .self-board .hand-zone {
+    grid-area: 2 / 1;
+  }
+  .opponent-board .mat-frame {
+    grid-area: 2 / 1;
+  }
+  .opponent-board .hand-zone {
+    grid-area: 1 / 1;
+  }
+  .hand-zone {
+    width: 100%;
+    height: auto;
+  }
+  .hand-two-rows .game-card,
+  .hand-two-rows .physical-card-back {
+    height: calc(var(--hand-h) * 0.72);
+  }
+  /* Override height: 100% inside the auto grid row so max-height: 100% on .game-card does not collapse cards to ~5px. */
+  .hand-cards {
+    height: auto;
+  }
+  .hand-row {
+    flex: 0 0 auto;
+  }
+  .opponent-board .hand-zone {
+    justify-items: start;
+  }
+  .opponent-hand-fan {
+    padding-top: 0;
+    align-items: start;
+  }
+}
+
+@media (max-width: 760px) {
+  .spectator-bar {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    max-width: calc(100vw - 2.6rem);
+  }
+  .spectator-tag,
+  .spectator-takeover-label {
+    display: none;
+  }
+  .replay-turn {
+    max-width: 7.5rem;
+  }
+  .spectator-notice {
+    left: 50%;
+    width: calc(100vw - 1.6rem);
+    max-height: 30%;
+  }
+
+  .deck-editor-shell {
+    height: auto;
+    display: block;
+  }
+  .matchup-topline {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .matchup-versus {
+    justify-self: center;
+    padding: 0;
+  }
+  .matchup-title {
+    text-align: left;
+  }
+  .turn-order {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deck-editor-header {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    grid-template-columns: 4rem 1fr auto;
+    padding: 0.75rem;
+  }
+  .deck-editor-header h1 {
+    font-size: 1.05rem;
+  }
+  .deck-count b {
+    font-size: 1.2rem;
+  }
+  .deck-editor-tools {
+    overflow: visible;
+    border-right: 0;
+    border-bottom: 1px solid var(--rigging);
+  }
+  .card-catalog {
+    display: block;
+  }
+  .catalog-heading {
+    align-items: stretch;
+    flex-direction: column;
+  }
+  .catalog-search {
+    width: 100%;
+    max-width: none;
+  }
+  /* Reset desktop flex-basis to auto in column direction so it does not become a 26rem height. */
+  .catalog-controls {
+    flex: 0 0 auto;
+    justify-content: flex-start;
+  }
+  .catalog-list {
+    overflow: visible;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .setup-shell {
+    --shell-pad-x: 1.25rem;
+    --shell-pad-y: 1.25rem;
+  }
+  .matchup-shell {
+    --shell-pad-x: 1.25rem;
+    --shell-pad-y: 1.25rem;
+  }
+  .setup-form,
+  .matchup-card {
+    padding: 1.1rem;
+  }
+
+  .game-shell {
+    --card-h: clamp(1.9rem, 8.5vh, 3.6rem);
+    --hand-h: clamp(3rem, 12.5vh, 5.4rem);
+
+    height: 100dvh;
+    min-height: 0;
+    grid-template-rows: minmax(0, 1fr);
+  }
+  .topbar {
+    top: 0.35rem;
+    right: 0.35rem;
+    padding: 0.25rem 0.35rem;
+    gap: 0.35rem;
+  }
+  .board-hub {
+    --hub-h: clamp(2.2rem, 5.4vh, 3rem);
+  }
+  .hub-face svg {
+    width: 0.85rem;
+    height: 0.85rem;
+  }
+  .turn-status {
+    --turn-gap: 0.55rem;
+    top: 50%;
+    padding: 0.22rem 0.4rem;
+    font-size: 0.62rem;
+  }
+  .table {
+    grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .opponent-board {
+    padding: 1.5rem 0.4rem 0.3rem;
+  }
+  .self-board {
+    padding: 0.3rem 0.4rem 0.3rem;
+  }
+
+  .self-board .hand-zone,
+  .opponent-board .hand-zone {
+    display: none;
+  }
+  .self-board,
+  .opponent-board {
+    grid-template-rows: minmax(0, 1fr);
+  }
+  /* Reset from the 900px rule's row 2; an implicit auto row collapses the 100%-tall frame to 0. */
+  .opponent-board .mat-frame {
+    grid-area: 1 / 1;
+  }
+  .hand-toggle,
+  .opponent-hand-count {
+    display: flex;
+  }
+
+  .player-mat {
+    width: 100cqw;
+    height: min(100cqh, calc(100cqw * 0.86));
+    --card-h: min(calc(100cqh * 0.3), calc(100cqw * 0.258));
+    grid-template-columns: repeat(5, calc(var(--card-h) * 0.71));
+  }
+  .life-zone {
+    grid-column: 1;
+  }
+  .don-deck-zone {
+    grid-column: 2;
+  }
+  .character-row {
+    grid-column: 1 / -1;
+  }
+  .mat-leader {
+    grid-column: 3;
+  }
+  .mat-stage {
+    grid-column: 4;
+  }
+  .deck-pile,
+  .trash-zone-button {
+    grid-column: 5;
+  }
+  .cost-area {
+    grid-column: 2 / 5;
+  }
+  .self-board .player-mat > .life-zone {
+    grid-row: 2 / 4;
+  }
+  .self-board .player-mat > .don-deck-zone {
+    grid-row: 2;
+  }
+  .opponent-board .player-mat > .life-zone {
+    grid-row: 1 / 3;
+  }
+  .opponent-board .player-mat > .don-deck-zone {
+    grid-row: 2;
+  }
+  .deck-pile small,
+  .trash-zone-button small,
+  .don-deck-zone small {
+    display: none;
+  }
+
+  html[data-self-mat] .self-board::after,
+  html[data-opp-mat] .opponent-board::after {
+    display: none;
+  }
+
+  .character-row::before {
+    inset: 2% 0;
+  }
+  .game-card {
+    padding: 0.22rem;
+    border-radius: 6px;
+  }
+  .game-card > strong {
+    font-size: 0.44rem;
+  }
+  .don-badge {
+    top: 1.1rem;
+    left: 0.2rem;
+    padding: 0.06rem 0.18rem;
+  }
+  .don-badge b {
+    font-size: 0.5rem;
+  }
+  .don-badge small {
+    display: none;
+  }
+  .power-overlay,
+  .cost-overlay {
+    padding: 0.05rem 0.15rem;
+  }
+  .power-overlay b,
+  .cost-overlay b {
+    font-size: 0.44rem;
+  }
+  .power-overlay small,
+  .cost-overlay small {
+    font-size: 0.34rem;
+  }
+  .blocker-badge {
+    top: 1.1rem;
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+
+  .cost-area-label {
+    display: none;
+  }
+  .deck-pile b,
+  .trash-zone-button b,
+  .don-deck-zone > b,
+  .life-stack > b {
+    padding: 0.05rem 0.25rem;
+  }
+  .hand-zone::before {
+    bottom: -4.5rem;
+    width: 100%;
+    height: 8rem;
+  }
+  .hand-cards {
+    padding: 0.3rem 0.6rem 0;
+  }
+  .hand-row .game-card {
+    margin-left: calc(var(--hand-h) * -0.2);
+  }
+  .hand-row .game-card:hover,
+  .hand-row .game-card.selected-source {
+    transform: translateY(-1.4rem) scale(1.06);
+  }
+
+  .end-turn-button {
+    min-width: 4.8rem;
+    padding: 0.32rem 0.5rem;
+    font-size: 0.48rem;
+  }
+
+  .decision-modal {
+    top: 47%;
+    width: calc(100vw - 0.75rem);
+    max-height: calc(100dvh - 7.5rem);
+    padding: 0.9rem;
+  }
+  .review-choice-button {
+    right: 0.6rem;
+    bottom: 4.3rem;
+  }
+  .decision-modal.targeting-bar {
+    top: auto;
+    bottom: 0.35rem;
+    left: 0.4rem;
+    width: calc(100vw - 5.6rem);
+    padding: 0.55rem 0.7rem;
+  }
+  .decision-modal .action-list.target-picker-list {
+    grid-template-columns: 1fr;
+  }
+  .decision-modal .action-list {
+    grid-template-columns: 1fr;
+  }
+  .decision-modal .action-list.card-choice-list {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .decision-modal .action-button.action-card-choice {
+    min-height: 8.5rem;
+    padding: 0.45rem;
+  }
+  .decision-modal .action-card-choice .game-card {
+    height: clamp(4.2rem, 16vh, 6rem);
+  }
+  .decision-modal .look-notice-cards .game-card,
+  .decision-modal .bottom-order .game-card {
+    height: clamp(3.6rem, 13vh, 5rem);
+  }
+  .card-action-overview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto auto minmax(0, 1fr);
+    justify-items: center;
+    gap: 0.7rem;
+  }
+  .card-action-stats,
+  .card-action-text {
+    width: 100%;
+  }
+  .card-action-stats .rule-stats {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.4rem;
+  }
+  .card-action-stats .rule-types {
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+  }
+  .card-action-modal .selection-card-preview,
+  .card-action-modal .card-action-stats,
+  .card-action-modal .card-action-text {
+    grid-column: 1;
+    grid-row: auto;
+  }
+  .selection-card-preview {
+    width: 100%;
+  }
+  .selection-card-preview .game-card {
+    width: 100%;
+    height: auto;
+    max-height: none;
+    aspect-ratio: 0.71;
+    /* Clear the selected-card upward lift transform so overflow-y: auto does not clip the top edge. */
+    transform: none;
+  }
+  .card-action-modal:not(.target-picker):not(.targeting-bar) {
+    max-height: calc(100dvh - 2.5rem);
+  }
+  .card-action-modal .card-action-overview {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: none;
+    min-height: 0;
+    overflow-y: auto;
+    /* Keep padding inside the overflow-y: auto box so the card frame and lift are not clipped. */
+    padding: 0.35rem 0.3rem;
+  }
+  .card-action-modal .card-action-stats,
+  .card-action-modal .card-action-text .action-list {
+    overflow: visible;
+    padding-right: 0;
+  }
+  .card-action-modal .card-action-stats .rule-stats {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .card-action-modal .context-actions {
+    grid-template-columns: 1fr;
+  }
+  .card-action-modal .target-card-choice {
+    min-height: 0;
+  }
+  .card-action-modal .target-card-choice .game-card {
+    height: 4.6rem;
+  }
+  .card-action-modal .card-action-text p {
+    font-size: 0.7rem;
+    line-height: 1.4;
+  }
+  .mulligan-hand-preview {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: stretch;
+    gap: 0.8rem;
+    margin-top: 0.9rem;
+    text-align: left;
+  }
+  .mulligan-hand-entry {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 0.7rem;
+    align-items: start;
+    padding-bottom: 0.8rem;
+    border-bottom: 1px solid var(--editor-border);
+  }
+  .mulligan-hand-entry:last-child {
+    padding-bottom: 0;
+    border-bottom: 0;
+  }
+  .mulligan-hand-preview .mulligan-card-inspect {
+    display: block;
+    min-width: 0;
+  }
+  .mulligan-hand-preview .game-card {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 0.71;
+  }
+  .mulligan-card-text {
+    display: block;
+    min-width: 0;
+  }
+  .mulligan-card-text strong {
+    display: block;
+    margin-bottom: 0.3rem;
+    font: 700 0.9rem/1.2 var(--font-display);
+  }
+  .mulligan-card-text p {
+    margin: 0.2rem 0 0;
+    font-size: 0.78rem;
+    line-height: 1.5;
+  }
+  .opponent-action-modal {
+    --opponent-card-w: 6.6rem;
+  }
+  .opponent-action-pair {
+    grid-template-columns:
+      var(--opponent-card-w) minmax(3.4rem, 5rem)
+      var(--opponent-card-w);
+    gap: 0.35rem;
+  }
+  .opponent-action-card figcaption span {
+    font-size: 0.46rem;
+  }
+  .history-modal {
+    padding: 1rem;
+  }
+  .history-reset b {
+    display: none;
+  }
+  .history-reset {
+    padding: 0.3rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .catalog-list {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+  }
+}

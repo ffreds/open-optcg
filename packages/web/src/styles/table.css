@@ -1,0 +1,540 @@
+.table {
+  position: relative;
+  isolation: isolate;
+  grid-row: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr);
+  overflow: hidden;
+  background:
+    var(--art-table) center / cover no-repeat,
+    var(--abyss);
+}
+
+.table::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0;
+  opacity: 0.45;
+  background: var(--art-chart) center / cover no-repeat;
+  pointer-events: none;
+}
+
+.table::after {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    transparent calc(50% - 6rem),
+    rgba(0, 0, 0, 0.16) calc(50% - 3.4rem),
+    rgba(0, 0, 0, 0.56) calc(50% - 1.15rem),
+    rgba(0, 0, 0, 0.76) 50%,
+    rgba(0, 0, 0, 0.56) calc(50% + 1.15rem),
+    rgba(0, 0, 0, 0.16) calc(50% + 3.4rem),
+    transparent calc(50% + 6rem)
+  );
+  pointer-events: none;
+}
+
+.player-board {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  /* Explicit minmax(0, 1fr) row prevents an implicit auto row from sizing to a wrapped hand and overflowing short viewports. */
+  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
+  justify-items: end;
+  gap: clamp(0.4rem, 1.6vw, 1.6rem);
+  padding: 0.7rem clamp(1rem, 4vw, 3.5rem);
+}
+html[data-self-mat] .self-board::after,
+html[data-opp-mat] .opponent-board::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  pointer-events: none;
+  opacity: var(--mat-sprite-opacity);
+}
+html[data-self-mat] .self-board::after {
+  background: var(--mat-self-sprites);
+}
+html[data-opp-mat] .opponent-board::after {
+  background: var(--mat-opp-sprites);
+  transform: scaleY(-1);
+}
+
+html[data-self-mat] .self-board::before {
+  background:
+    var(--mat-rule-horizontal), var(--mat-rule-vertical),
+    var(--mat-self-secondary-layer),
+    linear-gradient(
+      0deg,
+      var(--mat-self-deep) 0%,
+      var(--mat-self-tint) 74%,
+      var(--mat-self-tint) 100%
+    );
+}
+html[data-opp-mat] .opponent-board::before {
+  background:
+    var(--mat-rule-horizontal), var(--mat-rule-vertical),
+    var(--mat-opp-secondary-layer),
+    linear-gradient(
+      180deg,
+      var(--mat-opp-deep) 0%,
+      var(--mat-opp-tint) 74%,
+      var(--mat-opp-tint) 100%
+    );
+}
+
+/* Size container lets .mat use cqw/cqh min(); aspect-ratio keeps definite height under max-width and squares off on mobile. */
+.mat-frame {
+  container-type: size;
+  grid-area: 1 / 1;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  align-items: center;
+  justify-items: end;
+}
+.player-mat {
+  container-type: size;
+  width: min(100cqw, calc(100cqh * 1.85));
+  height: min(100cqh, calc(100cqw / 1.85));
+  --card-h: min(calc(100cqh * 0.3), calc(100cqw * 0.162));
+  --leader-h: var(--card-h);
+  --slot-h: var(--card-h);
+  display: grid;
+  grid-template-columns: repeat(6, calc(var(--card-h) * 0.71));
+  justify-content: space-between;
+  grid-template-rows: minmax(0, 1.02fr) minmax(0, 0.98fr) minmax(0, 1fr);
+  align-items: stretch;
+  justify-items: stretch;
+  /* Use % instead of cqh/cqw here; cq units resolve against .mat-frame, which is taller than .mat on mobile. */
+  row-gap: 0.7%;
+  padding: 0.8% 1%;
+}
+
+.life-zone,
+.don-deck-zone {
+  grid-column: 1;
+}
+.character-row {
+  grid-column: 2 / -1;
+}
+.mat-leader {
+  grid-column: 3 / 5;
+}
+.mat-stage {
+  grid-column: 5;
+}
+.deck-pile,
+.trash-zone-button {
+  grid-column: 6;
+}
+.cost-area {
+  grid-column: 2 / 6;
+}
+.self-board .player-mat > .character-row {
+  grid-row: 1;
+}
+.self-board .player-mat > .life-zone {
+  grid-row: 1 / 3;
+}
+.self-board .player-mat > .mat-leader,
+.self-board .player-mat > .mat-stage,
+.self-board .player-mat > .deck-pile {
+  grid-row: 2;
+}
+.self-board .player-mat > .don-deck-zone,
+.self-board .player-mat > .cost-area,
+.self-board .player-mat > .trash-zone-button {
+  grid-row: 3;
+}
+.opponent-board .player-mat > .character-row {
+  grid-row: 3;
+}
+.opponent-board .player-mat > .life-zone {
+  grid-row: 2 / 4;
+}
+.opponent-board .player-mat > .mat-leader,
+.opponent-board .player-mat > .mat-stage,
+.opponent-board .player-mat > .deck-pile {
+  grid-row: 2;
+}
+.opponent-board .player-mat > .don-deck-zone,
+.opponent-board .player-mat > .cost-area,
+.opponent-board .player-mat > .trash-zone-button {
+  grid-row: 1;
+}
+.mat-leader,
+.mat-stage {
+  min-width: 0;
+  display: grid;
+  place-items: center;
+}
+
+.player-board::before {
+  content: "";
+  position: absolute;
+  z-index: -3;
+  inset: 0;
+  pointer-events: none;
+}
+.opponent-board::before {
+  background:
+    var(--mat-opp-art-scrim),
+    var(--mat-opp-art) center / var(--mat-art-tile) repeat,
+    var(--art-mat-opponent) center / cover no-repeat,
+    linear-gradient(0deg, rgba(255, 255, 255, 0.13), transparent 46px),
+    radial-gradient(120% 70% at 50% 100%, var(--mat-opp-glow), transparent 55%),
+    var(--mat-rule-horizontal),
+    var(--mat-rule-vertical),
+    radial-gradient(
+      70% 90% at 18% 18%,
+      rgba(255, 255, 255, 0.055),
+      transparent 60%
+    ),
+    radial-gradient(60% 80% at 84% 30%, rgba(0, 0, 0, 0.16), transparent 62%),
+    radial-gradient(
+      50% 70% at 50% 92%,
+      rgba(255, 255, 255, 0.035),
+      transparent 66%
+    ),
+    var(--mat-opp-secondary-layer),
+    linear-gradient(
+      180deg,
+      var(--mat-opp-deep) 0%,
+      var(--mat-opp-tint) 74%,
+      var(--mat-opp-tint) 100%
+    );
+}
+.self-board::before {
+  background:
+    var(--mat-self-art-scrim),
+    var(--mat-self-art) center / var(--mat-art-tile) repeat,
+    var(--art-mat-self) center / cover no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 46px),
+    radial-gradient(120% 70% at 50% 0%, var(--mat-self-glow), transparent 55%),
+    var(--mat-rule-horizontal),
+    var(--mat-rule-vertical),
+    radial-gradient(
+      70% 90% at 18% 82%,
+      rgba(255, 255, 255, 0.055),
+      transparent 60%
+    ),
+    radial-gradient(60% 80% at 84% 70%, rgba(0, 0, 0, 0.16), transparent 62%),
+    radial-gradient(
+      50% 70% at 50% 8%,
+      rgba(255, 255, 255, 0.035),
+      transparent 66%
+    ),
+    var(--mat-self-secondary-layer),
+    linear-gradient(
+      0deg,
+      var(--mat-self-deep) 0%,
+      var(--mat-self-tint) 74%,
+      var(--mat-self-tint) 100%
+    );
+}
+html[data-opp-rainbow] .opponent-board::before {
+  background:
+    var(--mat-opp-art-scrim),
+    var(--mat-opp-art) center / var(--mat-art-tile) repeat,
+    var(--art-mat-opponent) center / cover no-repeat,
+    linear-gradient(0deg, rgba(255, 255, 255, 0.13), transparent 46px),
+    radial-gradient(
+      120% 70% at 50% 100%,
+      rgba(255, 255, 255, 0.22),
+      transparent 55%
+    ),
+    var(--mat-rule-horizontal),
+    var(--mat-rule-vertical),
+    radial-gradient(60% 80% at 84% 30%, rgba(0, 0, 0, 0.2), transparent 62%),
+    linear-gradient(
+      100deg,
+      var(--red),
+      var(--yellow),
+      var(--black),
+      var(--purple),
+      var(--blue),
+      var(--green)
+    );
+}
+html[data-self-rainbow] .self-board::before {
+  background:
+    var(--mat-self-art-scrim),
+    var(--mat-self-art) center / var(--mat-art-tile) repeat,
+    var(--art-mat-self) center / cover no-repeat,
+    linear-gradient(180deg, rgba(255, 255, 255, 0.13), transparent 46px),
+    radial-gradient(
+      120% 70% at 50% 0%,
+      rgba(255, 255, 255, 0.22),
+      transparent 55%
+    ),
+    var(--mat-rule-horizontal),
+    var(--mat-rule-vertical),
+    radial-gradient(60% 80% at 84% 70%, rgba(0, 0, 0, 0.2), transparent 62%),
+    linear-gradient(
+      100deg,
+      var(--red),
+      var(--yellow),
+      var(--black),
+      var(--purple),
+      var(--blue),
+      var(--green)
+    );
+}
+
+.active-side {
+  box-shadow: inset 0 0 90px rgba(255, 255, 255, 0.05);
+}
+
+.trash-zone-button {
+  position: relative;
+  min-width: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  cursor: pointer;
+  pointer-events: auto;
+}
+.trash-zone-button:hover,
+.trash-zone-button:focus-visible {
+  color: #fff;
+}
+.trash-zone-button:hover .trash-top-face,
+.trash-zone-button:focus-visible .trash-top-face {
+  transform: translateY(-0.1rem);
+}
+.trash-pile {
+  position: relative;
+  height: var(--slot-h);
+  max-height: 100%;
+  width: auto;
+  aspect-ratio: 0.71;
+}
+.trash-card-back {
+  position: absolute;
+  inset: 0.2rem 0 0 0.2rem;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.4);
+  background: linear-gradient(180deg, #3a3a42, #1c1c20);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+.trash-top-face {
+  position: absolute;
+  inset: 0;
+  display: block;
+  border-radius: 4px;
+  overflow: hidden;
+  box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
+  transition: transform 0.15s ease;
+}
+.trash-top-face .game-card.mini {
+  width: 100%;
+  height: 100%;
+}
+.trash-empty-slot {
+  position: absolute;
+  inset: 0;
+  border: 1px dashed rgba(255, 255, 255, 0.25);
+  border-radius: 4px;
+}
+.deck-pile small,
+.trash-zone-button small,
+.don-deck-zone small {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 2;
+  transform: translate(calc(var(--card-h) * 0.4), -50%);
+  writing-mode: vertical-rl;
+  color: rgba(255, 255, 255, 0.45);
+  font: 700 clamp(0.3rem, calc(var(--card-h) * 0.075), 0.5rem) / 1
+    var(--font-mono);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+.trash-inspector-dialog {
+  --editor-paper: #fbf9f5;
+  --editor-field: #f3f0e9;
+  --editor-border: #d8d1c5;
+  --editor-ink: #221f1a;
+  --editor-muted: #6b6257;
+  position: relative;
+  width: min(48rem, 100%);
+  max-height: min(42rem, calc(100dvh - 2.5rem));
+  overflow-y: auto;
+  padding: 1.5rem;
+  border-top: 4px solid var(--flag);
+  border-radius: 8px;
+  background: var(--editor-paper);
+  color: var(--editor-ink);
+  box-shadow: var(--lift-sealed);
+}
+.trash-inspector-dialog > header {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+.trash-inspector-dialog > header .eyebrow {
+  margin-right: auto;
+}
+.trash-inspector-dialog > header h2,
+.trash-inspector-dialog > header p {
+  margin-block: 0;
+}
+.trash-inspector-dialog > header span,
+.trash-empty {
+  color: var(--editor-muted);
+}
+.trash-card-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+.trash-card {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  align-items: center;
+  gap: 0.65rem;
+  min-width: 0;
+  padding: 0.55rem;
+  border: 1px solid var(--editor-border);
+  border-radius: 6px;
+  background: var(--editor-field);
+  color: var(--editor-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.trash-card:hover,
+.trash-card:focus-visible {
+  border-color: var(--flag);
+}
+.trash-card .game-card {
+  width: 3.5rem;
+  height: 4.9rem;
+}
+.trash-card > span {
+  display: grid;
+  min-width: 0;
+  gap: 0.25rem;
+}
+.trash-card > span b {
+  overflow-wrap: anywhere;
+}
+.trash-card > span small {
+  color: var(--editor-muted);
+  font-family: var(--font-mono);
+}
+
+.opponent-hand-fan {
+  z-index: 8;
+  min-width: 0;
+  height: 100%;
+  /* Top padding clears the fixed top-right toolbar so the opponent hand is not covered. */
+  padding: 3.4rem 0.5rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: end;
+  justify-content: start;
+  gap: 0.1rem;
+  pointer-events: none;
+}
+.opponent-hand-fan .hand-row {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: start;
+}
+.opponent-hand-fan.hand-two-rows {
+  height: auto;
+  align-self: start;
+}
+.opponent-hand-fan.hand-two-rows .hand-row {
+  flex: 0 0 auto;
+}
+.opponent-hand-fan .physical-card-back {
+  height: calc(var(--hand-h) * 0.86);
+  width: auto;
+  flex: 0 0 auto;
+  aspect-ratio: 0.71;
+  margin-left: calc(var(--hand-h) * -0.16);
+}
+.opponent-hand-fan .physical-card-back:first-child {
+  margin-left: 0;
+}
+
+.physical-card-back {
+  --back-tint: var(--mat-self-tint);
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background:
+    var(--art-card-back) center / cover no-repeat border-box,
+    linear-gradient(var(--back-tint) 0 0) padding-box,
+    linear-gradient(#fff 0 0) border-box;
+  box-shadow: var(--lift-raised);
+}
+.opponent-board .physical-card-back {
+  --back-tint: var(--mat-opp-tint);
+}
+html[data-self-rainbow] .self-board .physical-card-back,
+html[data-opp-rainbow] .opponent-board .physical-card-back {
+  --back-tint: transparent;
+  background:
+    var(--art-card-back) center / cover no-repeat border-box,
+    linear-gradient(
+        120deg,
+        var(--red),
+        var(--yellow),
+        var(--black),
+        var(--purple),
+        var(--blue),
+        var(--green)
+      )
+      padding-box,
+    linear-gradient(#fff 0 0) border-box;
+}
+
+.character-row {
+  position: relative;
+  isolation: isolate;
+  height: 100%;
+  align-self: center;
+  display: grid;
+  grid-template-columns: subgrid;
+  align-items: center;
+  justify-items: center;
+}
+.character-row > .game-card,
+.character-row > .empty-slot {
+  height: min(var(--card-h), 100%);
+}
+.character-row::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: 0 -4%;
+  border-radius: 10px;
+  background: var(--art-character-area) center / cover no-repeat;
+}

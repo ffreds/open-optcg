@@ -201,12 +201,13 @@
   z-index: 18;
   transform: translateY(-0.55rem);
 }
+/* Turned, at full size: a rested card is still the size of every other. */
 .game-card.rested {
-  transform: rotate(90deg) scale(0.78);
+  transform: rotate(90deg);
   opacity: 0.88;
 }
 .game-card.rested:hover {
-  transform: rotate(90deg) scale(0.82);
+  transform: translateY(-0.55rem) rotate(90deg);
   opacity: 1;
 }
 .game-card.leader {
@@ -294,7 +295,7 @@
 }
 .game-card.rested.valid-target:hover,
 .game-card.rested.valid-target:focus-visible {
-  transform: translateY(-0.5rem) rotate(90deg) scale(0.82);
+  transform: translateY(-0.5rem) rotate(90deg);
 }
 .game-card.attacking {
   box-shadow:

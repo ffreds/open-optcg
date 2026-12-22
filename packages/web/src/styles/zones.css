@@ -98,8 +98,10 @@ button.cost-area {
 }
 .cost-dons {
   grid-area: 1 / 1;
+  /* A tight, constant step, so the row visibly grows by one card each turn;
+     it closes up further only when the row would overrun the area. */
   --don-step: min(
-    calc(var(--card-h) * 0.78),
+    calc(var(--card-h) * 0.71 * 0.3),
     calc((100% - var(--card-h)) / max(var(--don-count) - 1, 1))
   );
   min-width: 0;

@@ -5,16 +5,19 @@
    - The far side is the near side turned round, as it is across a real
      table: their Life and DON!! deck on the right, their Stage, deck and
      trash on the left.
-   - The hand is tucked under the bottom edge and rises while the pointer is
-     over it. It spans the mat from edge to edge, and however many cards it
-     holds they share that width, overlapping more as it fills; the card under
-     the pointer lifts clear of the others.
-   - The card under the pointer, or the one last looked at, is shown large in
-     a panel to the right of the mat.
+   - The hand is tucked under the bottom edge and slides up while the pointer
+     is over it (the .raised class, set by watchHandPointer). Its cards are
+     the size of the Leader, it spans the mat from edge to edge, and however
+     many cards it holds they share that width, overlapping more as it fills;
+     the card under the pointer lifts as a card on the table does, on top of
+     the others. Their hand is the same, turned round, at the top edge.
+   - The card under the pointer, or the one picked, is shown large in a panel
+     just right of the mat, and the panel is empty while neither is.
    The phone overrides in responsive.css come later and win below 761px.
    ------------------------------------------------------------------------ */
 .game-shell {
-  --hand-card-h: clamp(6.5rem, 21vh, 12.5rem);
+  /* Until alignHandToMat measures the Leader. */
+  --hand-card-h: clamp(5rem, 14vh, 9rem);
   --hand-card-w: calc(var(--hand-card-h) * 0.71);
   --hand-tuck: calc(var(--hand-card-h) * 0.3);
   --preview-w: 0px;
@@ -31,8 +34,15 @@
 @media (min-width: 761px) {
   /* Room at both edges for the hands peeking in, so neither covers a mat. */
   .table {
-    padding-top: calc(var(--hand-h) * 0.8 * 0.38);
+    padding-top: var(--hand-tuck);
     padding-bottom: var(--hand-tuck);
+  }
+  /* Each side's mat art runs on under its hand to the screen's edge. */
+  .table .opponent-board::before {
+    top: calc(var(--hand-tuck) * -1);
+  }
+  .table .self-board::before {
+    bottom: calc(var(--hand-tuck) * -1);
   }
   .player-board {
     grid-template-columns: minmax(0, 1fr);
@@ -56,27 +66,80 @@
     direction: ltr;
   }
 
-  /* Their hand: backs peeking down from the top edge over the middle of
-     their mat, and shown whole while the pointer is over it. */
+  /* Their hand: the near hand turned round, hanging from the top edge. */
   .table .opponent-board .opponent-hand-zone {
-    position: absolute;
-    /* Placed against the board itself, not the grid cell it would take. */
+    position: fixed;
+    /* Placed against the screen, not the grid cell it would take. */
     grid-area: auto;
     z-index: 25;
-    /* In the table's top padding, above the board, so it peeks in over the
-       edge rather than over their mat. */
-    top: calc(var(--hand-h) * 0.8 * -0.38);
-    left: calc((100% - var(--board-right)) / 2);
-    width: auto;
-    height: calc(var(--hand-h) * 0.8);
-    /* No transition: the board is redrawn after every action, and a hand
-       redrawn under the pointer would slide up again each time. */
-    transform: translate(-50%, -62%);
+    top: 0;
+    left: var(--hand-left, 10vw);
+    width: var(--hand-w, 80vw);
+    height: calc(var(--hand-card-h) + 1rem);
+    display: block;
+    padding: 0.5rem 0;
+    transform: translateY(calc(var(--hand-tuck) - 100%));
+    transition: transform 260ms cubic-bezier(0.22, 0.8, 0.25, 1);
   }
-  .table .opponent-board .opponent-hand-zone:hover {
-    transform: translate(-50%, 0);
+  .table .opponent-board .opponent-hand-zone.raised {
+    transform: translateY(0);
   }
   .opponent-board .opponent-hand-zone::before {
+    content: "";
+    display: block;
+    position: absolute;
+    z-index: -1;
+    /* Across the whole screen, so the shade has no side edges. */
+    inset: 0 auto -40% calc(var(--hand-left, 0px) * -1);
+    width: 100vw;
+    background: linear-gradient(
+      to bottom,
+      rgb(10 10 12 / 80%),
+      rgb(10 10 12 / 45%) 60%,
+      transparent
+    );
+    opacity: 0;
+    transition: opacity 260ms ease-out;
+    pointer-events: none;
+  }
+  .opponent-board .opponent-hand-zone.raised::before {
+    opacity: 1;
+  }
+  .opponent-board .opponent-hand-zone .opponent-hand-fan {
+    height: 100%;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: start;
+  }
+  .opponent-board .opponent-hand-zone .hand-row {
+    display: contents;
+  }
+  .opponent-board .opponent-hand-zone :is(.physical-card-back, .game-card) {
+    --w: calc(var(--hand-card-h) * 0.71);
+    flex: 0 0 auto;
+    width: var(--w);
+    height: var(--hand-card-h);
+    max-height: none;
+    margin-left: calc(
+      min(
+          var(--w) * 0.92,
+          (var(--hand-w, 80vw) - var(--w)) / max(var(--hand-count) - 1, 1)
+        ) -
+        var(--w)
+    );
+  }
+  .opponent-board
+    .opponent-hand-zone
+    :is(.physical-card-back, .game-card):first-child {
+    margin-left: 0;
+  }
+  .opponent-board .opponent-hand-zone .game-card:hover {
+    z-index: 30;
+    transform: translateY(0.55rem);
+  }
+  .opponent-hand-count {
     display: none;
   }
 }
@@ -95,18 +158,35 @@
   transform: translateY(
     calc(100% - var(--hand-tuck) - var(--hand-card-h) * 0.25 - 0.5rem)
   );
+  transition: transform 260ms cubic-bezier(0.22, 0.8, 0.25, 1);
 }
-@media (hover: hover) {
-  .peek-hand .self-hand-zone:hover,
+@media (min-width: 761px) {
+  .peek-hand .self-hand-zone.raised,
   .peek-hand .self-hand-zone:focus-within {
     transform: translateY(0);
   }
 }
-.peek-hand .self-hand-zone::before {
-  inset: calc(var(--hand-card-h) * 0.25 - 0.4rem) -1rem 0;
-  border-radius: 14px 14px 0 0;
-  background: rgb(12 12 14 / 62%);
-  box-shadow: 0 -6px 24px rgb(0 0 0 / 40%);
+@media (min-width: 761px) {
+  /* A shade that is darkest at the bottom edge and fades out upwards, there
+     only while the hand is up. */
+  .peek-hand .self-hand-zone::before {
+    inset: -40% auto 0 calc(var(--hand-left, 0px) * -1);
+    width: 100vw;
+    border-radius: 0;
+    background: linear-gradient(
+      to top,
+      rgb(10 10 12 / 80%),
+      rgb(10 10 12 / 45%) 55%,
+      transparent
+    );
+    box-shadow: none;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 260ms ease-out;
+  }
+  .peek-hand .self-hand-zone:is(.raised, :focus-within)::before {
+    opacity: 1;
+  }
 }
 .peek-hand .self-hand-zone .hand-cards {
   height: auto;
@@ -133,8 +213,6 @@
       var(--w)
   );
   transform: none;
-  transform-origin: bottom center;
-  transition: transform 120ms ease-out;
 }
 .peek-hand .self-hand-zone .hand-row .game-card:first-child {
   margin-left: 0;
@@ -144,7 +222,7 @@
   .peek-hand .self-hand-zone .hand-row .game-card:focus-visible,
   .peek-hand .self-hand-zone .hand-row .game-card.selected-source {
     z-index: 30;
-    transform: translateY(-14%) scale(1.2);
+    transform: translateY(-0.55rem);
   }
 }
 .phase-mulligan .peek-hand {
@@ -160,12 +238,21 @@
     position: fixed;
     z-index: 20;
     top: 50%;
-    right: clamp(5.5rem, 8vw, 7.5rem);
+    /* Just right of the mat, and never under the end-turn hub. */
+    left: min(
+      calc(var(--preview-left, 100vw) + 1.25rem),
+      calc(100vw - var(--board-right))
+    );
     width: var(--preview-w);
     display: grid;
     place-items: center;
     transform: translateY(-55%);
+    opacity: 0;
+    transition: opacity 140ms ease-out;
     pointer-events: none;
+  }
+  .card-preview.showing {
+    opacity: 1;
   }
   .card-preview > .game-card {
     width: 100%;
@@ -176,5 +263,49 @@
     transform: none;
     font-size: 1.6em;
     box-shadow: 0 18px 44px rgb(0 0 0 / 55%);
+  }
+}
+
+/* Their DON!! row runs right to left, so each card overlaps the one before it
+   from the other side. */
+@media (min-width: 761px) {
+  .opponent-board .don-slot.active + .don-slot {
+    margin-left: 0;
+    margin-right: calc(var(--don-step) - var(--card-h) * 0.71);
+  }
+  .opponent-board .don-slot.rested + .don-slot {
+    margin-left: 0;
+    margin-right: calc(var(--don-step) - var(--card-h));
+  }
+}
+
+/* Their Life, turned round with the rest of their side: the top card in
+   front and nearest the middle of the table, the rest stacked behind it
+   towards their edge. */
+@media (min-width: 761px) {
+  .opponent-board .life-slot {
+    top: auto;
+    bottom: calc(var(--stack) * (var(--card-h) * 0.26));
+  }
+  .opponent-board .life-stack > b {
+    top: auto;
+    bottom: calc(var(--card-h) * 0.5);
+    transform: translate(-50%, 50%);
+  }
+}
+
+/* A held hand's box is wider and taller than its cards; only the cards take
+   the pointer, so the mat under the empty margin can still be clicked. */
+@media (min-width: 761px) {
+  .peek-hand .self-hand-zone,
+  .table .opponent-board .opponent-hand-zone {
+    pointer-events: none;
+  }
+  .peek-hand .self-hand-zone .game-card,
+  .table
+    .opponent-board
+    .opponent-hand-zone
+    :is(.game-card, .physical-card-back) {
+    pointer-events: auto;
   }
 }

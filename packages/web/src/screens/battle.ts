@@ -781,7 +781,7 @@ export function createBattleScreen(
       ${renderDeckPile(side.deckCount)}${renderTrashButton("opponent", side.trash)}${renderDonDeck(side.donDeckCount)}
       <div class="cost-area" aria-label="${side.activeDon} active, ${side.restedDon} rested, ${side.donDeckCount} in DON!! deck">${renderCostArea(side.activeDon, side.restedDon)}</div>
     </div></div>
-    <div class="hand-zone opponent-hand-zone">${revealedHand ? renderRevealedHand(revealedHand) : renderHiddenHand(side.handCount)}</div>
+    <div class="hand-zone opponent-hand-zone ${oppHandRaised ? "raised" : ""}" style="--hand-count: ${String(Math.max(revealedHand ? revealedHand.length : side.handCount, 1))}">${revealedHand ? renderRevealedHand(revealedHand) : renderHiddenHand(side.handCount)}</div>
     ${
       // On a phone the far hand is a count on the edge of their half, because
       // a fan of backs never said more than the number. Face up it says a
@@ -824,7 +824,7 @@ export function createBattleScreen(
     active: GameObservation,
   ): string {
     const hand = observation.self.hand;
-    return `${state.handPeekOpen && phoneLayout() ? `<div class="hand-peek-backdrop" id="hand-peek-backdrop"></div>` : ""}<div class="peek-hand"><div class="hand-zone self-hand-zone ${state.handPeekOpen ? "hand-peek-open" : ""}" style="--hand-count: ${String(Math.max(hand.length, 1))}"><span class="hand-peek-grip" aria-hidden="true"></span>${renderHand(hand, active)}</div></div>`;
+    return `${state.handPeekOpen && phoneLayout() ? `<div class="hand-peek-backdrop" id="hand-peek-backdrop"></div>` : ""}<div class="peek-hand"><div class="hand-zone self-hand-zone ${state.handPeekOpen ? "hand-peek-open" : ""} ${handRaised ? "raised" : ""}" style="--hand-count: ${String(Math.max(hand.length, 1))}"><span class="hand-peek-grip" aria-hidden="true"></span>${renderHand(hand, active)}</div></div>`;
   }
 
   function renderTrashButton(
@@ -870,9 +870,11 @@ export function createBattleScreen(
   function renderCostArea(activeDon: number, restedDon: number): string {
     const slot = (kind: "active" | "rested"): string =>
       `<span class="don-slot ${kind}"><span class="don-card"></span></span>`;
+    // Rested ones first, at the back, as they are pushed aside on a real mat;
+    // the active ones stack on in front, so the row grows by one each turn.
     const cards = [
-      ...Array.from({ length: activeDon }, () => slot("active")),
       ...Array.from({ length: restedDon }, () => slot("rested")),
+      ...Array.from({ length: activeDon }, () => slot("active")),
     ].join("");
     const empty = `<span class="don-slot active"><span class="don-card pile-empty"></span></span>`;
     /* How many cards the row holds, which is the one thing its CSS cannot work
@@ -950,8 +952,7 @@ export function createBattleScreen(
 
   /** Their hand: the same rows of five, face down. */
   function renderHiddenHand(count: number): string {
-    const shown = Math.min(count, 10);
-    const rows = shown > 5 ? [5, shown - 5] : [shown];
+    const rows = count > 5 ? [5, count - 5] : [count];
     return `<div class="opponent-hand-fan ${rows.length > 1 ? "hand-two-rows" : ""}" aria-label="Opponent hand: ${count} cards">${rows
       .map(
         (backs) =>
@@ -4434,17 +4435,78 @@ export function createBattleScreen(
    * the trash's, so its width is read off the drawn mat rather than guessed.
    */
   function alignHandToMat(): void {
-    const zone = document.querySelector<HTMLElement>(".self-hand-zone");
+    const shell = document.querySelector<HTMLElement>(".game-shell");
     const mat = document.querySelector(".self-board .player-mat");
-    if (!zone || !mat) return;
+    if (!shell || !mat) return;
     const box = mat.getBoundingClientRect();
-    zone.style.setProperty("--hand-left", `${String(box.left)}px`);
-    zone.style.setProperty("--hand-w", `${String(box.width)}px`);
+    shell.style.setProperty("--hand-left", `${String(box.left)}px`);
+    shell.style.setProperty("--hand-w", `${String(box.width)}px`);
+    shell.style.setProperty("--preview-left", `${String(box.right)}px`);
+    // A card in the hand is the size of the same card on the table: the
+    // Leader's height, read before any turn on its side (offsetHeight).
+    const leader = document.querySelector<HTMLElement>(
+      ".self-board .mat-leader .game-card",
+    );
+    if (leader && leader.offsetHeight > 0)
+      shell.style.setProperty(
+        "--hand-card-h",
+        `${String(leader.offsetHeight)}px`,
+      );
   }
 
   /**
-   * The large face of a card on the right of the table: the card under the
-   * pointer, or else the card last looked at or picked. A computer's screen
+   * Which held hand the mouse is over. Kept here, not left to :hover, because
+   * the board is redrawn after every action: a fresh element under a resting
+   * pointer has no hover until the mouse moves, and the hand would drop and
+   * rise again each time. Measured against the hand's box rather than taken
+   * from the event target, so a card being dragged out of the hand (which
+   * holds the pointer) still lowers it once the pointer leaves.
+   */
+  let handRaised = false;
+  let oppHandRaised = false;
+  let handPointerWatched = false;
+  function watchHandPointer(): void {
+    if (handPointerWatched) return;
+    handPointerWatched = true;
+    window.addEventListener("pointermove", (event) => {
+      if (event.pointerType !== "mouse" || phoneLayout()) return;
+      const inside = (selector: string, from: "top" | "bottom") => {
+        // The cards, not the zone: the zone's empty margin reaches over
+        // the edge of the mat, and must not snatch the pointer from it.
+        const zone = document.querySelector<HTMLElement>(selector);
+        if (!zone) return false;
+        const box = zone.getBoundingClientRect();
+        const across = event.clientX >= box.left && event.clientX <= box.right;
+        return (
+          across &&
+          (from === "bottom"
+            ? event.clientY >= box.top
+            : event.clientY <= box.bottom)
+        );
+      };
+      const self = inside(".peek-hand .self-hand-zone .hand-cards", "bottom");
+      const opp = inside(
+        ".table .opponent-hand-zone .opponent-hand-fan",
+        "top",
+      );
+      if (self !== handRaised) {
+        handRaised = self;
+        document
+          .querySelector(".peek-hand .self-hand-zone")
+          ?.classList.toggle("raised", self);
+      }
+      if (opp !== oppHandRaised) {
+        oppHandRaised = opp;
+        document
+          .querySelector(".table .opponent-hand-zone")
+          ?.classList.toggle("raised", opp);
+      }
+    });
+  }
+
+  /**
+   * The large face of a card beside the mat: the card under the pointer, or
+   * else the card picked, and nothing when neither. A computer's screen
    * has the room for it; a phone uses press and hold instead (bindTouchZoom).
    */
   let previewInstance: string | null = null;
@@ -4452,7 +4514,10 @@ export function createBattleScreen(
     const panel = document.querySelector<HTMLElement>("#card-preview");
     if (!panel) return;
     const show = (card: HTMLElement | null) => {
-      if (!card) return;
+      if (!card) {
+        panel.classList.remove("showing");
+        return;
+      }
       const face = card.cloneNode(true) as HTMLElement;
       face.removeAttribute("id");
       face.removeAttribute("title");
@@ -4477,13 +4542,13 @@ export function createBattleScreen(
       state.mainSelection?.kind === "card"
         ? state.mainSelection.instanceId
         : null;
-    const remembered = selected ?? previewInstance;
-    if (remembered)
-      show(
-        document.querySelector<HTMLElement>(
-          `[data-card][data-instance="${CSS.escape(remembered)}"]`,
-        ),
-      );
+    const byInstance = (instance: string | null) =>
+      instance
+        ? document.querySelector<HTMLElement>(
+            `[data-card][data-instance="${CSS.escape(instance)}"]`,
+          )
+        : null;
+    show(byInstance(previewInstance) ?? byInstance(selected));
     document
       .querySelectorAll<HTMLElement>("[data-card][data-instance]")
       .forEach((card) => {
@@ -4491,6 +4556,12 @@ export function createBattleScreen(
           if (event.pointerType !== "mouse") return;
           previewInstance = card.dataset.instance ?? null;
           show(card);
+        });
+        card.addEventListener("pointerleave", (event) => {
+          if (event.pointerType !== "mouse") return;
+          if (previewInstance !== card.dataset.instance) return;
+          previewInstance = null;
+          show(byInstance(selected));
         });
       });
   }
@@ -4518,6 +4589,7 @@ export function createBattleScreen(
     const zone = document.querySelector<HTMLElement>(".self-hand-zone");
     if (!zone) return;
     alignHandToMat();
+    watchHandPointer();
     if (!handResizeWatched) {
       handResizeWatched = true;
       window.addEventListener("resize", alignHandToMat);

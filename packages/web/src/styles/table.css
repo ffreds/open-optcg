@@ -317,9 +317,18 @@ html[data-self-rainbow] .self-board::before {
 .trash-zone-button:focus-visible {
   color: #fff;
 }
+/* The whole top card lifts, as a card on the table does, and over the pile
+   beside it; the card inside stays put, because the face clips it. */
+.trash-zone-button:hover,
+.trash-zone-button:focus-visible {
+  z-index: 18;
+}
 .trash-zone-button:hover .trash-top-face,
 .trash-zone-button:focus-visible .trash-top-face {
-  transform: translateY(-0.1rem);
+  transform: translateY(-0.55rem);
+}
+.trash-top-face .game-card:hover {
+  transform: none;
 }
 .trash-pile {
   position: relative;
@@ -343,7 +352,7 @@ html[data-self-rainbow] .self-board::before {
   border-radius: 4px;
   overflow: hidden;
   box-shadow: 0 3px 6px rgba(0, 0, 0, 0.45);
-  transition: transform 0.15s ease;
+  transition: transform 0.18s var(--ease-snap);
 }
 .trash-top-face .game-card.mini {
   width: 100%;

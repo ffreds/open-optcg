@@ -139,12 +139,7 @@ html[data-opp-theme-dual="true"] {
   );
 }
 
-html[data-self-mat="ST31"] {
-  --mat-self-sprites: var(--art-sprite-st31) left bottom / 18rem no-repeat;
-}
-html[data-opp-mat="ST31"] {
-  --mat-opp-sprites: var(--art-sprite-st31) left bottom / 18rem no-repeat;
-}
+/* ST31 keeps its colours and lays no corner art. */
 html[data-self-mat="XEBEC"] {
   --mat-self-sprites: var(--art-sprite-xebec) left bottom / 18rem no-repeat;
 }

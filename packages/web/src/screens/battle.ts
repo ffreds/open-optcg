@@ -4532,7 +4532,10 @@ export function createBattleScreen(
         "actionable-source",
         "draggable-source",
         "rested",
+        "mini",
       );
+      // A trash's top face is drawn small; the preview is the card itself.
+      face.classList.add("normal");
       face.style.removeProperty("touch-action");
       face.tabIndex = -1;
       panel.replaceChildren(face);
@@ -4549,8 +4552,10 @@ export function createBattleScreen(
           )
         : null;
     show(byInstance(previewInstance) ?? byInstance(selected));
+    // Every face on the table, the inert ones too: a face-up Life card or
+    // the top of a trash takes no click, but is as much worth reading.
     document
-      .querySelectorAll<HTMLElement>("[data-card][data-instance]")
+      .querySelectorAll<HTMLElement>(".table .game-card, .peek-hand .game-card")
       .forEach((card) => {
         card.addEventListener("pointerenter", (event) => {
           if (event.pointerType !== "mouse") return;
@@ -4559,7 +4564,7 @@ export function createBattleScreen(
         });
         card.addEventListener("pointerleave", (event) => {
           if (event.pointerType !== "mouse") return;
-          if (previewInstance !== card.dataset.instance) return;
+          if (previewInstance !== (card.dataset.instance ?? null)) return;
           previewInstance = null;
           show(byInstance(selected));
         });

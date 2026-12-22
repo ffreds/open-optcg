@@ -284,17 +284,34 @@
   }
 }
 
-/* Their Life, turned round with the rest of their side: the top card in
-   front and nearest the middle of the table, the rest stacked behind it
-   towards their edge. */
+/* Life lies sideways, as it is laid on a real mat: each card is turned a
+   quarter, and the stack steps along the column by a third of a card. The
+   top card is in front, at the end nearest the middle of the table -- the
+   top of the column on our side, the bottom on theirs, which is the same
+   stack turned round. A slot keeps its upright box and is rotated about its
+   centre, so its drawn top sits 0.145 card-heights below its box's top. */
 @media (min-width: 761px) {
+  .life-slot {
+    left: 50%;
+    right: auto;
+    width: calc(var(--card-h) * 0.71);
+    height: var(--card-h);
+    top: calc(var(--stack) * (var(--card-h) * 0.3) - (var(--card-h) * 0.145));
+    transform: translateX(-50%) rotate(90deg);
+  }
+  .life-stack > b {
+    top: calc(var(--card-h) * 0.355);
+  }
   .opponent-board .life-slot {
     top: auto;
-    bottom: calc(var(--stack) * (var(--card-h) * 0.26));
+    bottom: calc(
+      var(--stack) * (var(--card-h) * 0.3) - (var(--card-h) * 0.145)
+    );
+    transform: translateX(-50%) rotate(-90deg);
   }
   .opponent-board .life-stack > b {
     top: auto;
-    bottom: calc(var(--card-h) * 0.5);
+    bottom: calc(var(--card-h) * 0.355);
     transform: translate(-50%, 50%);
   }
 }

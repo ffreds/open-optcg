@@ -135,11 +135,14 @@ button.cost-area {
   transform: translateX(-50%) rotate(90deg);
   transform-origin: center;
 }
+/* Drawn as a card like any other: the same corners, and the whole face shown
+   edge to edge (the art carries its own black frame). */
 .don-card {
-  border: 1px solid transparent;
-  border-radius: 5px;
+  border: 0;
+  border-radius: 9px;
+  overflow: hidden;
   background:
-    var(--art-don) center / cover no-repeat border-box,
+    var(--art-don) center / 100% 100% no-repeat border-box,
     linear-gradient(to top, #16161a 0 18%, transparent 18% 100%) padding-box,
     radial-gradient(circle at 50% 42%, #fbfbfa 0 22%, transparent 22% 100%)
       padding-box,
@@ -148,15 +151,12 @@ button.cost-area {
         #16161a 0deg 3deg,
         #fbfbfa 3deg 9deg
       )
-      padding-box,
-    linear-gradient(rgba(255, 255, 255, 0.82) 0 0) border-box;
-  box-shadow:
-    -0.06rem 0 0 rgba(0, 0, 0, 0.55),
-    0 3px 8px rgba(0, 0, 0, 0.5);
+      padding-box;
+  box-shadow: var(--lift-raised);
   color: #1d1d21;
 }
 .don-card.pile-empty {
-  border-style: dashed;
+  border: 1px dashed rgba(255, 255, 255, 0.5);
   background: rgba(255, 255, 255, 0.05);
   box-shadow: none;
   opacity: 0.5;
@@ -174,7 +174,7 @@ button.cost-area {
 }
 .don-deck-pile .don-card {
   background:
-    var(--art-don-back) center / cover no-repeat border-box,
+    var(--art-don-back) center / 100% 100% no-repeat border-box,
     repeating-linear-gradient(
         -45deg,
         rgba(255, 255, 255, 0.72) 0 0.085rem,

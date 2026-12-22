@@ -134,7 +134,8 @@
   }
   .opponent-board
     .opponent-hand-zone
-    :is(.physical-card-back, .game-card):first-child {
+    .hand-row:first-child
+    > :is(.physical-card-back, .game-card):first-child {
     margin-left: 0;
   }
   .opponent-board .opponent-hand-zone .game-card:hover {
@@ -219,7 +220,7 @@
   );
   transform: none;
 }
-.peek-hand .self-hand-zone .hand-row .game-card:first-child {
+.peek-hand .self-hand-zone .hand-row:first-child .game-card:first-child {
   margin-left: 0;
 }
 @media (min-width: 761px) {

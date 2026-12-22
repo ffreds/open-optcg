@@ -733,7 +733,7 @@
   .peek-hand .self-hand-zone.hand-peek-open .hand-row .game-card {
     --w: calc(var(--peek-card-w) * 1.35);
   }
-  .peek-hand .self-hand-zone .hand-row .game-card:first-child {
+  .peek-hand .self-hand-zone .hand-row:first-child .game-card:first-child {
     margin-left: 0;
   }
   .peek-hand .self-hand-zone .hand-row .game-card:hover,
@@ -754,6 +754,76 @@
   }
   .phase-mulligan .self-hand-zone {
     visibility: hidden;
+  }
+
+  /* Their hand: ours turned round, a row of card backs hanging from the top
+     edge with the same width per card and the same overlap, showing less of
+     itself than ours since nothing in it can be played from here. */
+  .game-shell {
+    --opp-peek-visible: calc(var(--peek-card-h) * 0.26);
+  }
+  .table {
+    padding-top: var(--opp-peek-visible);
+  }
+  .table .opponent-board::before {
+    top: calc(var(--opp-peek-visible) * -1);
+  }
+  .table .opponent-board .opponent-hand-zone {
+    position: fixed;
+    grid-area: auto;
+    z-index: 25;
+    top: 0;
+    left: 0;
+    width: 100vw;
+    height: var(--peek-card-h);
+    display: block;
+    padding: 0 3vw;
+    pointer-events: none;
+    transform: translateY(calc(var(--opp-peek-visible) - 100%));
+  }
+  .opponent-board .opponent-hand-zone .opponent-hand-fan {
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: row;
+    justify-content: center;
+    align-items: end;
+  }
+  .opponent-board .opponent-hand-zone .hand-row {
+    display: contents;
+  }
+  .opponent-board .opponent-hand-zone :is(.physical-card-back, .game-card) {
+    --w: var(--peek-card-w);
+    flex: 0 0 auto;
+    width: var(--w);
+    height: var(--peek-card-h);
+    max-height: none;
+    margin-left: calc(
+      min(var(--w) * 0.7, (94vw - var(--w)) / max(var(--hand-count) - 1, 1)) -
+        var(--w)
+    );
+    transform: none;
+  }
+  /* Only the very first card: the hand is drawn in two rows, and the second
+     row's first card still overlaps the one before it. */
+  .opponent-board
+    .opponent-hand-zone
+    .hand-row:first-child
+    > :is(.physical-card-back, .game-card):first-child {
+    margin-left: 0;
+  }
+  /* The count stays, at the row's left end, for a hand too big to count
+     by eye. */
+  .opponent-hand-count {
+    position: fixed;
+    z-index: 26;
+    top: 0.3rem;
+    left: 0.4rem;
+  }
+  .opponent-board {
+    padding-top: 0.3rem;
   }
 }
 

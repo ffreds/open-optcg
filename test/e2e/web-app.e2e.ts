@@ -1316,6 +1316,33 @@ test("the quick log shows the opponent's moves without stopping on them", async 
   ).toBe("popup");
 });
 
+/**
+ * "Report a problem" saves the match as a trace with the player's note in
+ * its header, and that file loads back as the same match.
+ */
+test("report a problem saves the game with the player's note", async ({
+  page,
+}) => {
+  await enterMainPhase(page);
+  await page.locator("#report-problem").click();
+  await expect(page.locator("#report-dialog")).toBeVisible();
+  await page.locator("#report-note").fill("Kid flipped the wrong Life card");
+  const download = page.waitForEvent("download");
+  await page.locator("#report-save").click();
+  const file = await download;
+  expect(file.suggestedFilename()).toMatch(/^open-optcg-report-\d+\.jsonl$/);
+  const path = await file.path();
+  const { readFile } = await import("node:fs/promises");
+  const header = JSON.parse((await readFile(path, "utf8")).split("\n")[0]!) as {
+    kind: string;
+    report: { note: string; actions: number };
+  };
+  expect(header.kind).toBe("header");
+  expect(header.report.note).toBe("Kid flipped the wrong Life card");
+  expect(header.report.actions).toBeGreaterThan(0);
+  await expect(page.locator("#report-dialog")).toHaveCount(0);
+});
+
 test("active DON counter attaches multiple DON to one recipient", async ({
   page,
 }) => {

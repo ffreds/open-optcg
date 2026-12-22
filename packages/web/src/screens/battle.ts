@@ -727,12 +727,61 @@ export function createBattleScreen(
     <p class="turn-status"><span>Turn ${active.turn}</span><b>${active.activePlayer === viewer ? "Your turn" : "Opponent turn"}</b>${timeLimitLine(active)}</p>${spectating() ? "" : renderOpponentMovesControls()}`;
   }
 
+  /**
+   * "Report a problem": the player says what looked wrong, and gets the
+   * match's trace with that note in its header. The trace replays to this
+   * exact position from its seed and actions (tools/trace-dump.ts reads it),
+   * so the note needs no more than the player's own words.
+   */
+  function openReportDialog(): void {
+    const game = ctx.match.game;
+    if (!game) return;
+    document.querySelector("#report-dialog")?.remove();
+    const dialog = document.createElement("dialog");
+    dialog.id = "report-dialog";
+    dialog.className = "report-dialog";
+    dialog.innerHTML = `<form method="dialog">
+      <h2>Report a problem</h2>
+      <p>Say what looked wrong: which card, what it did, and what it should have done. The file you get holds this exact game, so it can be replayed move by move.</p>
+      <textarea id="report-note" rows="5" placeholder="e.g. Kid's ability turned the wrong Life card face-up"></textarea>
+      <p class="report-dialog-actions">
+        <button class="text-button" type="submit" value="cancel">Cancel</button>
+        <button class="action-button" type="submit" value="save" id="report-save">Save report</button>
+      </p>
+    </form>`;
+    document.body.append(dialog);
+    dialog.addEventListener("close", () => {
+      const note =
+        dialog.querySelector<HTMLTextAreaElement>("#report-note")?.value ?? "";
+      const save = dialog.returnValue === "save";
+      dialog.remove();
+      if (!save) return;
+      const trace = game.trace();
+      const stamp = new Date().toISOString();
+      downloadText(
+        `open-optcg-report-${stamp.slice(0, 16).replace(/[-:T]/g, "")}.jsonl`,
+        buildDiagnosticsJsonl({
+          trace,
+          llmRecords: structuredClone(state.llmDebugRecords),
+          exportedAt: stamp,
+          report: {
+            note: note.trim(),
+            turn: game.observe(viewerFor(game)).turn,
+            actions: trace.actions.length,
+          },
+        }),
+      );
+    });
+    dialog.showModal();
+  }
+
   /** How the opponent's moves are shown, and how fast they come. */
   function renderOpponentMovesControls(): string {
     const log = opponentMovesMode() === "log";
     return `<p class="opponent-moves-controls">
       <button class="text-button" type="button" id="opponent-moves-mode" title="${log ? "Show each opponent move in a box that waits for OK" : "Show opponent moves beside the board and keep playing"}">${log ? "Quick log" : "Pop-ups"}</button>
       <button class="text-button" type="button" id="opponent-pace" title="How fast the opponent plays">${opponentPaceLabel(opponentPaceMs())}</button>
+      <button class="text-button" type="button" id="report-problem" title="Save this exact game with a note, to send for checking">Report a problem</button>
     </p>`;
   }
 
@@ -4371,6 +4420,9 @@ export function createBattleScreen(
         state.spectatorNotice = null;
         renderGame();
       });
+    document
+      .querySelector("#report-problem")
+      ?.addEventListener("click", () => { openReportDialog(); });
     document.querySelector("#opponent-pace")?.addEventListener("click", () => {
       cycleOpponentPace();
       renderGame();

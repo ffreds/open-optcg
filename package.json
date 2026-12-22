@@ -74,6 +74,7 @@
     "trace:match": "tsx tools/trace-match.ts",
     "trace:compare": "tsx tools/compare-llm-vs-rules.ts",
     "trace:audit": "tsx tools/trace-audit.ts",
+    "soak": "tsx tools/nightly-soak.ts",
     "trace:dump": "tsx tools/trace-dump.ts",
     "heuristic:probe": "tsx tools/heuristic-probe.ts",
     "trace:regret": "tsx tools/decision-regret.ts",

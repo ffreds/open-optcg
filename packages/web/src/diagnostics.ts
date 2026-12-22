@@ -19,6 +19,15 @@ export interface DiagnosticsHeader {
   rules?: RulesStamp;
   events: readonly PublicEvent[];
   llm?: DiagnosticsLlmHeader;
+  /** Present when the player saved the file to report something wrong. */
+  report?: DiagnosticsReport;
+}
+
+/** What the player said looked wrong, and when in the match they said it. */
+export interface DiagnosticsReport {
+  note: string;
+  turn: number;
+  actions: number;
 }
 
 export interface DiagnosticsLlmCall {
@@ -429,6 +438,7 @@ export interface BuildDiagnosticsInput {
   trace: MatchTrace;
   llmRecords: readonly RawLlmRecord[];
   exportedAt: string;
+  report?: DiagnosticsReport;
 }
 
 export function buildDiagnosticsJsonl(input: BuildDiagnosticsInput): string {
@@ -446,6 +456,7 @@ export function buildDiagnosticsJsonl(input: BuildDiagnosticsInput): string {
     config: input.trace.config,
     ...(input.trace.rules ? { rules: input.trace.rules } : {}),
     events: input.trace.initialEvents,
+    ...(input.report ? { report: input.report } : {}),
   };
   const llmHeader: DiagnosticsLlmHeader = {};
   for (const exchange of parsed.values()) {

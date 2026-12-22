@@ -1,0 +1,47 @@
+name: Nightly robot run
+
+# AI-vs-AI games across every selectable deck, looking for engine errors,
+# broken game states, positions with no legal move and games that never end.
+# The report is the run's summary page; each problem game is in the
+# "soak-report" artifact as a match file the app's "Load match" replays.
+on:
+  schedule:
+    - cron: "17 1 * * *"
+  workflow_dispatch:
+    inputs:
+      games:
+        description: Games to play
+        default: "3000"
+
+permissions:
+  contents: read
+
+jobs:
+  soak:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Play the games
+        id: soak
+        run: |
+          set +e
+          pnpm -s soak --games "${GAMES:-3000}" --seed "$(date -u +%F)" --minutes 75 --out soak-report
+          echo "status=$?" >> "$GITHUB_OUTPUT"
+          cat soak-report/report.md >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GAMES: ${{ inputs.games }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: soak-report
+          path: soak-report/
+          retention-days: 30
+      - name: Fail when a problem was found
+        if: steps.soak.outputs.status != '0'
+        run: exit 1

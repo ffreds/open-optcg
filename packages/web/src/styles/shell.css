@@ -196,10 +196,16 @@
   z-index: 4;
   top: 50%;
   left: max(0.75rem, var(--hand-left, 1rem));
+  margin: 0;
+  transform: translateY(-50%);
+}
+.match-menu-items {
   display: flex;
   gap: 0.35rem;
   margin: 0;
-  transform: translateY(-50%);
+}
+.match-menu-toggle {
+  display: none;
 }
 .opponent-moves-controls .text-button {
   padding: 0.2rem 0.55rem;
@@ -317,4 +323,44 @@
 }
 .report-dialog .report-dialog-actions .text-button {
   color: #221f1a;
+}
+
+/* On a phone: one round button on the seam, and the three switches stacked
+   above it while it is open. */
+@media (max-width: 760px) {
+  .opponent-moves-controls {
+    left: 0.4rem;
+    z-index: 6;
+  }
+  .match-menu-toggle {
+    display: grid;
+    place-items: center;
+    width: 1.9rem;
+    height: 1.9rem;
+    padding: 0;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 50%;
+    background: rgba(10, 10, 12, 0.6);
+    color: var(--parchment);
+  }
+  .match-menu-toggle svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .match-menu-items {
+    position: absolute;
+    bottom: calc(100% + 0.4rem);
+    left: 0;
+    display: none;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .opponent-moves-controls.open .match-menu-items {
+    display: flex;
+  }
+  .opponent-moves-controls .text-button {
+    padding: 0.4rem 0.75rem;
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
 }

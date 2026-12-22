@@ -31,6 +31,19 @@
   }
 }
 
+/* Their side, turned round at every width: the grid's columns run right to
+   left, and every card and count inside still reads left to right. */
+.opponent-board .player-mat,
+.opponent-board .character-row,
+.opponent-board .cost-dons {
+  direction: rtl;
+}
+.opponent-board .player-mat > :not(.character-row),
+.opponent-board .character-row > *,
+.opponent-board .cost-dons > * {
+  direction: ltr;
+}
+
 @media (min-width: 761px) {
   /* Room at both edges for the hands peeking in, so neither covers a mat. */
   .table {
@@ -51,19 +64,6 @@
   }
   .mat-frame {
     justify-items: center;
-  }
-
-  /* Their side, turned round: the grid's columns run right to left, and every
-     card and count inside still reads left to right. */
-  .opponent-board .player-mat,
-  .opponent-board .character-row,
-  .opponent-board .cost-dons {
-    direction: rtl;
-  }
-  .opponent-board .player-mat > :not(.character-row),
-  .opponent-board .character-row > *,
-  .opponent-board .cost-dons > * {
-    direction: ltr;
   }
 
   /* Their hand: the near hand turned round, hanging from the top edge. */
@@ -273,15 +273,13 @@
 
 /* Their DON!! row runs right to left, so each card overlaps the one before it
    from the other side. */
-@media (min-width: 761px) {
-  .opponent-board .don-slot.active + .don-slot {
-    margin-left: 0;
-    margin-right: calc(var(--don-step) - var(--card-h) * 0.71);
-  }
-  .opponent-board .don-slot.rested + .don-slot {
-    margin-left: 0;
-    margin-right: calc(var(--don-step) - var(--card-h));
-  }
+.opponent-board .don-slot.active + .don-slot {
+  margin-left: 0;
+  margin-right: calc(var(--don-step) - var(--card-h) * 0.71);
+}
+.opponent-board .don-slot.rested + .don-slot {
+  margin-left: 0;
+  margin-right: calc(var(--don-step) - var(--card-h));
 }
 
 /* Life lies sideways, as it is laid on a real mat: each card is turned a
@@ -290,30 +288,40 @@
    top of the column on our side, the bottom on theirs, which is the same
    stack turned round. A slot keeps its upright box and is rotated about its
    centre, so its drawn top sits 0.145 card-heights below its box's top. */
-@media (min-width: 761px) {
-  .life-slot {
-    left: 50%;
-    right: auto;
-    width: calc(var(--card-h) * 0.71);
-    height: var(--card-h);
-    top: calc(var(--stack) * (var(--card-h) * 0.3) - (var(--card-h) * 0.145));
-    transform: translateX(-50%) rotate(90deg);
+/* The height of a Life card before it is turned. A phone's Life column is
+   only a card wide, so there the cards are drawn smaller to lie across it. */
+.player-mat {
+  --life-h: var(--card-h);
+}
+@media (max-width: 760px) {
+  .player-mat {
+    --life-h: calc(var(--card-h) * 0.71);
   }
-  .life-stack > b {
-    top: calc(var(--card-h) * 0.355);
-  }
-  .opponent-board .life-slot {
-    top: auto;
-    bottom: calc(
-      var(--stack) * (var(--card-h) * 0.3) - (var(--card-h) * 0.145)
-    );
-    transform: translateX(-50%) rotate(-90deg);
-  }
-  .opponent-board .life-stack > b {
-    top: auto;
-    bottom: calc(var(--card-h) * 0.355);
-    transform: translate(-50%, 50%);
-  }
+}
+.life-slot {
+  left: 50%;
+  right: auto;
+  width: calc(var(--life-h) * 0.71);
+  height: var(--life-h);
+  top: calc(var(--stack) * (var(--life-h) * 0.3) - (var(--life-h) * 0.145));
+  transform: translateX(-50%) rotate(90deg);
+}
+.life-stack > b {
+  top: calc(var(--life-h) * 0.355);
+}
+.life-stack .life-slot > * {
+  width: 100%;
+  height: var(--life-h);
+}
+.opponent-board .life-slot {
+  top: auto;
+  bottom: calc(var(--stack) * (var(--life-h) * 0.3) - (var(--life-h) * 0.145));
+  transform: translateX(-50%) rotate(-90deg);
+}
+.opponent-board .life-stack > b {
+  top: auto;
+  bottom: calc(var(--life-h) * 0.355);
+  transform: translate(-50%, 50%);
 }
 
 /* A held hand's box is wider and taller than its cards; only the cards take
@@ -338,5 +346,35 @@
   .spectator-notice {
     /* Centred on its left value (replay.css), half of its 17rem wide. */
     left: max(9.25rem, calc(var(--hand-left, 18vw) - 9.5rem));
+  }
+}
+
+/* A phone on its side leaves each half of the table too short for its three
+   rows of cards, so the board asks to be turned upright instead. */
+.rotate-hint {
+  display: none;
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .rotate-hint {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    margin: 0;
+    display: grid;
+    place-content: center;
+    gap: 0.6rem;
+    padding: 2rem;
+    background: rgb(10 10 12 / 92%);
+    color: var(--parchment);
+    font: 700 1.1rem var(--font-display);
+    text-align: center;
+  }
+  .game-shell:has(.rotate-hint) .peek-hand {
+    display: none;
+  }
+  .rotate-hint svg {
+    justify-self: center;
+    width: 2.4rem;
+    height: 2.4rem;
   }
 }

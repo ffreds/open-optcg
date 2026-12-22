@@ -162,10 +162,48 @@
   .replay-turn {
     max-width: 7.5rem;
   }
+  /* The move log on a phone: a slim strip at the top edge of the side that
+     moved, small type, and gone after a few seconds so it never sits over
+     the board for long. */
   .spectator-notice {
     left: 50%;
-    width: calc(100vw - 1.6rem);
-    max-height: 30%;
+    width: calc(100vw - 1.2rem);
+    max-height: 22%;
+    padding: 0.3rem 0.6rem 0;
+    animation: spectator-notice-fade 4.5s ease-in forwards;
+    pointer-events: none;
+  }
+  .spectator-notice.on-opponent {
+    top: 0.35rem;
+    bottom: auto;
+  }
+  .spectator-notice.on-self {
+    top: auto;
+    bottom: calc(var(--hand-tuck, 2rem) + 4.5rem);
+  }
+  .spectator-notice-seat {
+    font-size: 0.52rem;
+  }
+  .spectator-notice .opponent-action-steps {
+    gap: 0.2rem;
+    padding: 0.15rem 0 0.3rem;
+    font-size: 0.72rem;
+  }
+  .spectator-notice .opponent-action-steps :is(b, strong, span, p) {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .spectator-notice .opponent-action-steps :is(svg, i) {
+    width: 0.8rem;
+    height: 0.8rem;
+  }
+  .spectator-notice :is(.game-card, .physical-card-back) {
+    width: auto;
+    height: 2.8rem;
+    font-size: 0.4rem;
+  }
+  .spectator-notice .opponent-action-steps * {
+    font-size: 0.68rem;
   }
 
   .deck-editor-shell {
@@ -738,4 +776,15 @@
   margin: 0;
   transform: none;
   box-shadow: 0 16px 40px rgb(0 0 0 / 55%);
+}
+
+@keyframes spectator-notice-fade {
+  0%,
+  75% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    visibility: hidden;
+  }
 }

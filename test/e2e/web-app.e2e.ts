@@ -2581,14 +2581,26 @@ for (const [shape, size] of Object.entries({
       // the near edge -- or, on the phone mat, life · DON!! deck across the
       // middle with the cost area under the DON!! deck, clear of the life
       // stack running down beside it.
-      // Across a real table the far side is the near side turned round, so on
-      // a computer its zones run the other way: their Life on the right, their
-      // deck and trash on the left.
-      if (!phoneMat && seat === "opponent") {
+      // Across a real table the far side is the near side turned round, so at
+      // every width its zones run the other way: their Life on the right,
+      // their deck and trash on the left.
+      if (seat === "opponent") {
         expect(Math.round(deck.right)).toBeLessThanOrEqual(Math.round(life.x));
-        expect(Math.round(costArea.right)).toBeLessThanOrEqual(
-          Math.round(donDeck.x),
-        );
+        if (phoneMat) {
+          expect(Math.round(donDeck.right)).toBeLessThanOrEqual(
+            Math.round(life.x),
+          );
+          expect(Math.round(costArea.right)).toBeLessThanOrEqual(
+            Math.round(life.x),
+          );
+          expect(Math.round(donDeck.y)).toBeGreaterThanOrEqual(
+            Math.round(costArea.y + costArea.height),
+          );
+        } else {
+          expect(Math.round(costArea.right)).toBeLessThanOrEqual(
+            Math.round(donDeck.x),
+          );
+        }
         expect(Math.round(trash.right)).toBeLessThanOrEqual(
           Math.round(costArea.x),
         );
@@ -2602,14 +2614,9 @@ for (const [shape, size] of Object.entries({
         expect(Math.round(costArea.x)).toBeGreaterThanOrEqual(
           Math.round(life.right),
         );
-        if (seat === "self")
-          expect(Math.round(costArea.y)).toBeGreaterThanOrEqual(
-            Math.round(donDeck.y + donDeck.height),
-          );
-        else
-          expect(Math.round(donDeck.y)).toBeGreaterThanOrEqual(
-            Math.round(costArea.y + costArea.height),
-          );
+        expect(Math.round(costArea.y)).toBeGreaterThanOrEqual(
+          Math.round(donDeck.y + donDeck.height),
+        );
       } else {
         expect(Math.round(costArea.x)).toBeGreaterThanOrEqual(
           Math.round(donDeck.right),

@@ -282,7 +282,13 @@ export function createBattleScreen(
         ? `<aside class="command-surface decision-modal opponent-action-modal" role="dialog" aria-modal="true" aria-labelledby="opponent-action-title">${renderOpponentNotice(state.opponentNotice, viewer, observation, "Opponent action")}</aside>`
         : state.automaticNotice
           ? `<aside class="command-surface decision-modal opponent-action-modal" role="dialog" aria-modal="true" aria-labelledby="opponent-action-title">${renderOpponentNotice(state.automaticNotice, viewer, observation, state.automaticNoticeTitle ?? "Fired on its own")}</aside>`
-          : state.choiceModalHidden
+          : state.choiceModalHidden ||
+              // The quick log already says the opponent is moving; a box
+              // saying they are thinking would cover the board it reports.
+              (!playerIsActive &&
+                decisionMode &&
+                opponentMovesMode() === "log" &&
+                active.phase !== "finished")
             ? ""
             : decisionMode
               ? `<aside class="command-surface decision-modal dismissable-choice-modal ${playerIsActive ? "" : "waiting-modal"}">${minimizeChoice}${lookStrip}${renderActions(actions, playerIsActive, active)}</aside>`
@@ -316,6 +322,7 @@ export function createBattleScreen(
     };
     ctx.app.innerHTML = `
     <div class="game-shell phase-${active.phase}">
+      <p class="rotate-hint" role="status">${icon("rotate-ccw", "")}Turn your phone upright to play</p>
       <main class="table ${boardTargeting() ? "targeting" : ""}" aria-label="Game board">
         ${renderOpponent(observation, active, viewer, revealedOpponentHand())}
         ${renderSelf(observation, active, viewer)}
@@ -775,14 +782,22 @@ export function createBattleScreen(
     dialog.showModal();
   }
 
+  let matchMenuOpen = false;
+
   /** How the opponent's moves are shown, and how fast they come. */
   function renderOpponentMovesControls(): string {
     const log = opponentMovesMode() === "log";
-    return `<p class="opponent-moves-controls">
+    // On a phone the three sit behind one small button on the seam, so the
+    // turn line and the board keep the width; on a computer they are always
+    // out.
+    return `<div class="opponent-moves-controls ${matchMenuOpen ? "open" : ""}">
+      <button class="match-menu-toggle" type="button" id="match-menu-toggle" aria-expanded="${String(matchMenuOpen)}">${icon("settings", "Game settings")}</button>
+      <p class="match-menu-items">
       <button class="text-button" type="button" id="opponent-moves-mode" title="${log ? "Show each opponent move in a box that waits for OK" : "Show opponent moves beside the board and keep playing"}">${log ? "Quick log" : "Pop-ups"}</button>
       <button class="text-button" type="button" id="opponent-pace" title="How fast the opponent plays">${opponentPaceLabel(opponentPaceMs())}</button>
       <button class="text-button" type="button" id="report-problem" title="Save this exact game with a note, to send for checking">Report a problem</button>
-    </p>`;
+      </p>
+    </div>`;
   }
 
   /* A timed game says so from its first turn, under the turn it is on: the
@@ -4420,9 +4435,16 @@ export function createBattleScreen(
         state.spectatorNotice = null;
         renderGame();
       });
+    document.querySelector("#report-problem")?.addEventListener("click", () => {
+      matchMenuOpen = false;
+      openReportDialog();
+    });
     document
-      .querySelector("#report-problem")
-      ?.addEventListener("click", () => { openReportDialog(); });
+      .querySelector("#match-menu-toggle")
+      ?.addEventListener("click", () => {
+        matchMenuOpen = !matchMenuOpen;
+        renderGame();
+      });
     document.querySelector("#opponent-pace")?.addEventListener("click", () => {
       cycleOpponentPace();
       renderGame();

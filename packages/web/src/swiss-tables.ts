@@ -6,6 +6,7 @@ import type {
   AnalyticsResponse,
 } from "./analytics-worker.js";
 import { sendLearnedModel } from "./learned-model.js";
+import { workerScriptUrl } from "./worker-url.js";
 
 export interface HeadlessTable {
   readonly first: DeckManifest;
@@ -43,9 +44,7 @@ function playInOneWorker(
   seedPrefix: string,
   pilot: AnalyticsPilot,
 ): Promise<Array<Seat | null>> {
-  const workerUrl = URL.createObjectURL(
-    new Blob([__ANALYTICS_WORKER_SOURCE__], { type: "text/javascript" }),
-  );
+  const workerUrl = workerScriptUrl(__ANALYTICS_WORKER_SOURCE__);
   const worker = new Worker(workerUrl);
   URL.revokeObjectURL(workerUrl);
   if (pilot === "scorer") sendLearnedModel(worker);

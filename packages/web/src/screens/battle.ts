@@ -71,6 +71,13 @@ import {
 } from "../dialogs.js";
 import { icon, hydrateIcons } from "../icons.js";
 import { REPLAY_PACE_MS } from "../replay.js";
+import {
+  cycleOpponentPace,
+  opponentMovesMode,
+  opponentPaceLabel,
+  opponentPaceMs,
+  setOpponentMovesMode,
+} from "../opponent-moves.js";
 import { feedbackJsonl, withFlag } from "../scorer-review.js";
 import { nextPaceMs, paceLabel } from "../simulate.js";
 import { boardViewer } from "../viewer.js";
@@ -264,7 +271,7 @@ export function createBattleScreen(
     // is the one thing a watched board has to say for itself: the agents stop,
     // and without it nothing on screen says the match is over or who won it.
     const watchedNotice =
-      spectating() && state.spectatorNotice
+      (spectating() || opponentMovesMode() === "log") && state.spectatorNotice
         ? renderSpectatorNotice(state.spectatorNotice, viewer, observation)
         : "";
     const commandSurface = spectating()
@@ -717,7 +724,16 @@ export function createBattleScreen(
       ${renderHubSecondary()}
       <div class="hub-command">${command}</div>
     </div>
-    <p class="turn-status"><span>Turn ${active.turn}</span><b>${active.activePlayer === viewer ? "Your turn" : "Opponent turn"}</b>${timeLimitLine(active)}</p>`;
+    <p class="turn-status"><span>Turn ${active.turn}</span><b>${active.activePlayer === viewer ? "Your turn" : "Opponent turn"}</b>${timeLimitLine(active)}</p>${spectating() ? "" : renderOpponentMovesControls()}`;
+  }
+
+  /** How the opponent's moves are shown, and how fast they come. */
+  function renderOpponentMovesControls(): string {
+    const log = opponentMovesMode() === "log";
+    return `<p class="opponent-moves-controls">
+      <button class="text-button" type="button" id="opponent-moves-mode" title="${log ? "Show each opponent move in a box that waits for OK" : "Show opponent moves beside the board and keep playing"}">${log ? "Quick log" : "Pop-ups"}</button>
+      <button class="text-button" type="button" id="opponent-pace" title="How fast the opponent plays">${opponentPaceLabel(opponentPaceMs())}</button>
+    </p>`;
   }
 
   /* A timed game says so from its first turn, under the turn it is on: the
@@ -4349,6 +4365,17 @@ export function createBattleScreen(
       renderGame();
     });
     document
+      .querySelector("#opponent-moves-mode")
+      ?.addEventListener("click", () => {
+        setOpponentMovesMode(opponentMovesMode() === "log" ? "popup" : "log");
+        state.spectatorNotice = null;
+        renderGame();
+      });
+    document.querySelector("#opponent-pace")?.addEventListener("click", () => {
+      cycleOpponentPace();
+      renderGame();
+    });
+    document
       .querySelector("#acknowledge-opponent-action")
       ?.addEventListener("click", () => {
         state.opponentNotice = null;
@@ -5173,6 +5200,25 @@ export function createBattleScreen(
     // Cleared and re-derived every action: the strip belongs to the look that
     // just happened, so the pick that follows it takes it back off screen.
     state.lookNotice = opponentActed ? null : lookedAtCards(newEvents, viewer);
+    // The quick log: the same report, in the panel a watcher gets, and the
+    // game goes on without waiting for an OK. A move of the player's own with
+    // nothing automatic in it takes the last report away, because the board
+    // has moved on from it.
+    if (opponentMovesMode() === "log") {
+      if (state.opponentNotice) {
+        state.spectatorNotice = { actor, events: state.opponentNotice };
+      } else if (state.automaticNotice) {
+        state.spectatorNotice = {
+          actor: viewer,
+          events: state.automaticNotice,
+        };
+      } else if (!opponentActed) {
+        state.spectatorNotice = null;
+      }
+      state.opponentNotice = null;
+      state.automaticNotice = null;
+      state.automaticNoticeTitle = null;
+    }
     state.battleNotice = opponentActed
       ? null
       : ([...newEvents]
@@ -5257,7 +5303,9 @@ export function createBattleScreen(
     // unacknowledged modal is already that pause, so ask right away instead --
     // and a watched simulation sets its own beat, which is the whole of what
     // its pace control does.
-    const delay = noticeOnScreen() ? 0 : (simulation?.paceMs ?? 420);
+    const delay = noticeOnScreen()
+      ? 0
+      : (simulation?.paceMs ?? opponentPaceMs());
     window.setTimeout(() => {
       if (id !== state.workerSequence) return;
       // A worker that failed to load never answers, and a new match clears the

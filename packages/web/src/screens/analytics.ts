@@ -2,6 +2,7 @@ import { requireKnownCard } from "@one-piece-sim/cards";
 import type { DeckManifest } from "@one-piece-sim/decks";
 import type { PlayerId } from "@one-piece-sim/protocol";
 import { assetUrl } from "../assets.js";
+import { workerScriptUrl } from "../worker-url.js";
 import { escapeHtml } from "../card-text.js";
 import { downloadBytes } from "../dom.js";
 import { buildSampleDownload, slotPhrase } from "../analytics-sample.js";
@@ -168,9 +169,7 @@ function workerInstances(
   count: number,
 ): Worker[] {
   while (state.workers.length < count) {
-    const workerUrl = URL.createObjectURL(
-      new Blob([__ANALYTICS_WORKER_SOURCE__], { type: "text/javascript" }),
-    );
+    const workerUrl = workerScriptUrl(__ANALYTICS_WORKER_SOURCE__);
     const worker = new Worker(workerUrl);
     URL.revokeObjectURL(workerUrl);
     worker.addEventListener(

@@ -7,7 +7,7 @@ import {
   writeFile,
 } from "node:fs/promises";
 import { extname, join, resolve } from "node:path";
-import { build, transform } from "esbuild";
+import { build, transform, type Plugin } from "esbuild";
 import {
   parseDeckStandings,
   type DeckStandings,
@@ -250,6 +250,31 @@ async function buildBuiltInPrintedText(): Promise<Record<
   );
 }
 
+/**
+ * The page and its workers read the engine, cards, decks and agents from the
+ * one copy core-bundle.ts sets on globalThis, instead of each bundling its
+ * own: the page ran three copies of the same code before. Any import of a
+ * workspace package resolves here to that object.
+ */
+const sharedCore: Plugin = {
+  name: "shared-core",
+  setup(builder) {
+    builder.onResolve({ filter: /^@one-piece-sim\// }, (args) => ({
+      path: args.path,
+      namespace: "shared-core",
+    }));
+    builder.onLoad({ filter: /.*/, namespace: "shared-core" }, (args) => {
+      const key = JSON.stringify(args.path);
+      return {
+        contents: `const core = globalThis.__openOptcgCore;
+if (!core || !(${key} in core)) throw new Error("SHARED_CORE_MISSING: " + ${key});
+module.exports = core[${key}];`,
+        loader: "js",
+      };
+    });
+  },
+};
+
 async function buildWorker(
   entry: string,
   emptyError: string,
@@ -264,6 +289,7 @@ async function buildWorker(
     write: false,
     minify: true,
     logLevel: "silent",
+    plugins: [sharedCore],
     ...(define ? { define } : {}),
   });
   const source = result.outputFiles[0]?.text;
@@ -365,8 +391,22 @@ const { art: builtInCardArt, filesToCopy: externalArtFiles } =
   await buildLocalCardArt();
 const builtInPrintedText = await buildBuiltInPrintedText();
 
+const coreBuild = await build({
+  entryPoints: [join(webRoot, "core-bundle.ts")],
+  bundle: true,
+  format: "iife",
+  platform: "browser",
+  target: "es2022",
+  write: false,
+  minify: true,
+  logLevel: "silent",
+});
+const coreSource = coreBuild.outputFiles[0]?.text;
+if (!coreSource) throw new Error("EMPTY_SHARED_CORE_BUNDLE");
+
 const appBuild = await build({
   entryPoints: [join(webRoot, "main.ts")],
+  plugins: [sharedCore],
   bundle: true,
   format: "iife",
   platform: "browser",
@@ -479,6 +519,7 @@ const favicon = `data:image/svg+xml,${encodeURIComponent(
 const html = template
   .replace("__APP_ICON__", () => favicon)
   .replace("__APP_CSS__", () => css)
+  .replace("__CORE_JS__", () => coreSource.replaceAll("</script", "<\\/script"))
   .replace("__APP_JS__", () => appSource.replaceAll("</script", "<\\/script"));
 
 if (/(?:src|href)=["'](?!data:|#)/i.test(html)) {

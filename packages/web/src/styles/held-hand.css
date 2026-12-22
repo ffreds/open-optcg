@@ -331,3 +331,12 @@
     pointer-events: auto;
   }
 }
+
+/* The quick log stands in the empty margin left of the mat where there is
+   one, rather than over the opponent's pieces. */
+@media (min-width: 761px) {
+  .spectator-notice {
+    /* Centred on its left value (replay.css), half of its 17rem wide. */
+    left: max(9.25rem, calc(var(--hand-left, 18vw) - 9.5rem));
+  }
+}

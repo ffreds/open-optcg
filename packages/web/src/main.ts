@@ -5,6 +5,7 @@ import {
   type DeckManifest,
 } from "@one-piece-sim/decks";
 import type { PlayerId } from "@one-piece-sim/protocol";
+import { workerScriptUrl } from "./worker-url.js";
 import { closeCatalogMenus, EMPTY_CATALOG_FILTER } from "./catalog.js";
 import { hydrateIcons } from "./icons.js";
 import {
@@ -217,9 +218,7 @@ let learnedModelMissing = false;
 
 const initialSavedDecks = loadSavedDecks();
 
-const mainWorkerUrl = URL.createObjectURL(
-  new Blob([__WORKER_SOURCE__], { type: "text/javascript" }),
-);
+const mainWorkerUrl = workerScriptUrl(__WORKER_SOURCE__);
 const mainWorker = new Worker(mainWorkerUrl);
 URL.revokeObjectURL(mainWorkerUrl);
 

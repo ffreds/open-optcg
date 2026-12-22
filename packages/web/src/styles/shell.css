@@ -189,6 +189,31 @@
 .turn-status span {
   text-align: right;
 }
+/* How the opponent's moves are shown, and their pace: two quiet switches on
+   the seam at the mat's left edge, out of the way of the turn line. */
+.opponent-moves-controls {
+  position: absolute;
+  z-index: 4;
+  top: 50%;
+  left: max(0.75rem, var(--hand-left, 1rem));
+  display: flex;
+  gap: 0.35rem;
+  margin: 0;
+  transform: translateY(-50%);
+}
+.opponent-moves-controls .text-button {
+  padding: 0.2rem 0.55rem;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: 999px;
+  background: rgba(10, 10, 12, 0.55);
+  color: var(--parchment);
+  font: 700 0.68rem var(--font-display);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+.opponent-moves-controls .text-button:hover {
+  background: rgba(10, 10, 12, 0.8);
+}
 .turn-status b {
   position: relative;
   font: inherit;

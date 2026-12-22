@@ -1275,6 +1275,47 @@ test("persistent End turn control passes priority", async ({ page }) => {
   await expect(waiting).toHaveAttribute("title", "Waiting for the opponent");
 });
 
+/**
+ * The quick log, which a player's browser starts in: the opponent's moves are
+ * reported beside the board and the game goes on, with no dialog to clear.
+ * The two switches on the seam change the mode and the pace, and are kept.
+ */
+test("the quick log shows the opponent's moves without stopping on them", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    localStorage.setItem("open-optcg.opponent-moves", "log");
+  });
+  await openMatch(page);
+  await page.getByRole("button", { name: /Keep these cards/ }).click();
+  await expect(page.locator(".game-shell")).toHaveClass(/phase-main/);
+  const mode = page.locator("#opponent-moves-mode");
+  await expect(mode).toHaveText("Quick log");
+  await expect(page.locator("#opponent-pace")).toHaveText("Normal");
+  await page.locator("#opponent-pace").click();
+  await expect(page.locator("#opponent-pace")).toHaveText("Slow");
+  await page.locator("#opponent-pace").click();
+  await expect(page.locator("#opponent-pace")).toHaveText("Fast");
+
+  await page.getByRole("button", { name: "End turn", exact: true }).click();
+  await expect(page.locator(".turn-status")).toContainText("Your turn", {
+    timeout: 20_000,
+  });
+  await expect(page.locator(".opponent-action-modal")).toHaveCount(0);
+  await expect(page.locator(".spectator-notice")).toBeVisible();
+  expect(
+    await page.evaluate(() => localStorage.getItem("open-optcg.opponent-pace")),
+  ).toBe("150");
+
+  await mode.click();
+  await expect(mode).toHaveText("Pop-ups");
+  expect(
+    await page.evaluate(() =>
+      localStorage.getItem("open-optcg.opponent-moves"),
+    ),
+  ).toBe("popup");
+});
+
 test("active DON counter attaches multiple DON to one recipient", async ({
   page,
 }) => {

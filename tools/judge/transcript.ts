@@ -24,7 +24,9 @@ export function cardSheet(card: OfficialCard): string {
   return [
     `${card.id} ${card.name} (${facts.join(", ")})`,
     ...(card.effect ? [`  ${card.effect.replace(/\n/g, "\n  ")}`] : []),
-    ...(card.trigger ? [`  [Trigger] ${card.trigger.replace(/^\[Trigger\] ?/, "")}`] : []),
+    ...(card.trigger
+      ? [`  [Trigger] ${card.trigger.replace(/^\[Trigger\] ?/, "")}`]
+      : []),
   ].join("\n");
 }
 

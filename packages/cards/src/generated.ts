@@ -2896,7 +2896,7 @@ export const formatCardRecords = [
     power: 2000,
     counter: 1000,
     colors: ["Red"],
-    types: ["Animal", "Straw Hat Crew"],
+    types: ["FILM", "Supernovas", "Straw Hat Crew"],
     attribute: "Strike",
     sourceMatch: true,
     rules: {

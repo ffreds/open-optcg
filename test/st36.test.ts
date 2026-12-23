@@ -460,6 +460,9 @@ describe("ST36 rules", () => {
     });
 
     state = scenario();
+    // Zoro was K.O.'d on the opponent's turn.
+    setTurnPlayer(state, "p2");
+    state.activePlayer = "p1";
     state.players.p1.hand = [card("barto", "ST36-004"), card("law", "P-088")];
     state.players.p1.deck = [
       card("draw-a", "OP10-101"),

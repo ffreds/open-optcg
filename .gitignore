@@ -37,6 +37,8 @@ bench-*.txt
 # reference:audit` writes it here from the fetched reference pages; tests and
 # tools that quote it read this file, and it doubles as the app's text pack.
 packages/cards/printed-text.json
+# The judge's official card records (tools/judge/official-cards.ts), text included.
+official-cards.json
 
 # An asset pack a player built for themselves: `pnpm assets:download` writes
 # the printed text and one image per card here by default, and

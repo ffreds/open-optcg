@@ -938,8 +938,17 @@ for (const series of setSeries) {
 }
 
 // Older Bandai card lists spell some types differently from current printings; keep one spelling so type checks match.
-const TYPE_SPELLINGS: Readonly<Record<string, string>> = { Smile: "SMILE" };
+const TYPE_SPELLINGS: Readonly<Record<string, string>> = {
+  Smile: "SMILE",
+  // ST11-005's English page leaves this type in Japanese.
+  音楽: "Music",
+};
 const canonicalType = (type: string) => TYPE_SPELLINGS[type] ?? type;
+
+// Bandai lists the ST-31 reprint of ST23-004 with Chopper's Animal type; the ST-23 listing has the card's own. Remove once the two pages agree.
+const TYPE_CORRECTIONS: Readonly<Record<string, readonly string[]>> = {
+  "ST23-004": ["FILM", "Supernovas", "Straw Hat Crew"],
+};
 
 const parsedRecord = (
   card: OfficialCard,
@@ -953,7 +962,9 @@ const parsedRecord = (
   power: card.power,
   counter: card.counter,
   colors: card.color,
-  types: card.types.map(canonicalType),
+  types: [
+    ...(TYPE_CORRECTIONS[card.cardNumber] ?? card.types.map(canonicalType)),
+  ],
   attribute: card.attribute,
   effect: card.effect,
   trigger: card.trigger,

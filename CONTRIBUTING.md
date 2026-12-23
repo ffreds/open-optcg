@@ -148,8 +148,8 @@ drives with `covers("<card>", "<clause>")`, and `pnpm coverage:clauses --check`
 specific card belongs wherever the interaction lives; `covers()` may name the
 same clause from several files.
 
-`.claude/skills/` holds two step-by-step playbooks (adding card support,
-auditing a deck policy) written for coding agents that read fine as human
+`.claude/skills/` holds step-by-step playbooks (adding card support,
+auditing a deck policy, judging a match) written for coding agents that read fine as human
 checklists.
 
 ## Card art and the hosted app

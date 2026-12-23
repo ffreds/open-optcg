@@ -214,7 +214,7 @@ export const st11CardRecords = [
     power: null,
     counter: null,
     colors: ["Green"],
-    types: ["音楽", "FILM"],
+    types: ["Music", "FILM"],
     attribute: null,
     rarity: "C",
     sourceMatch: true,

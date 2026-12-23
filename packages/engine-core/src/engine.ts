@@ -269,6 +269,9 @@ export function createGame(input: {
   // Bandai OP13-079 ruling 2: the starting player places their opening Stage first.
   const seats = { p1: p1.player, p2: p2.player };
   const secondPlayer = startingPlayer === "p1" ? "p2" : "p1";
+  // CR 6-4-1: DON!! arrives in a player's own DON!! Phase, so on turn 1 only the starting player has any and "equal to or less than your opponent's DON!!" reads 0.
+  const waiting = seats[secondPlayer];
+  waiting.donDeck.unshift(...waiting.activeDon.splice(0));
   const events: PublicEvent[] = [
     { type: "game-created", activePlayer: startingPlayer },
     ...openingStageEvents(seats[startingPlayer], startingPlayer),
@@ -454,6 +457,7 @@ export function applyOfferedAction(
   if (state.pendingEffect && state.pendingEffect !== pendingBeforeDrain) {
     handOverPendingEffect(state);
   }
+  returnMainPhaseToTurnPlayer(state);
   offerDonReturnChoice(state);
   resumeStartOfTurn(state, events);
   noteLifeDrawn(state, events);
@@ -463,6 +467,18 @@ export function applyOfferedAction(
   state.events = [...history, ...events];
   assertTransitionInvariants(current, state);
   return { state, events };
+}
+
+// CR 6-5-2: Main Phase actions are the turn player's. The opponent answers prompts inside that phase (a removal replacement, a discard), and once nothing is left to answer the decision goes back.
+function returnMainPhaseToTurnPlayer(state: GameState): void {
+  if (
+    state.phase === "main" &&
+    !state.pendingEffect &&
+    !state.pendingTrigger &&
+    !state.activeAttack
+  ) {
+    state.activePlayer = state.turnPlayerId;
+  }
 }
 
 function grantedKeywords(

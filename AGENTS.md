@@ -101,6 +101,7 @@ pnpm decks:provenance      # where each deck's printed text came from
 pnpm decks:legality        # each deck's format, and its cards' block icons
 pnpm rotation:report       # has Bandai's block data or the Standard floor moved
 pnpm heuristic:probe       # a candidate rule at the decision it changes, not the win rate
+pnpm judge report.jsonl    # every illegal move in a saved match, or --games N
 pnpm coverage:clauses      # which printed clause has no test, per card
 ```
 
@@ -112,13 +113,15 @@ narrow commands above.
 
 ## Playbooks
 
-`.claude/skills/` holds two step-by-step playbooks, and they are the best
-starting point for the two most common tasks:
+`.claude/skills/` holds step-by-step playbooks, and they are the best
+starting point for the most common tasks:
 
 - `add-card-support` — importing a card, translating its text into mechanics,
   writing the test, promoting its support status.
 - `audit-deck-policy` — diagnosing and improving a deck's rules agent, with the
   paired A/B measurement it needs.
+- `judge` — ruling on whether a move, a sequence or a whole match was legal,
+  from the official rules and card text rather than from the engine.
 
 `pnpm new:card OP17-042` scaffolds the mechanic stub, the registry entry and a
 test file in the right per-set locations, so you fill in blanks instead of

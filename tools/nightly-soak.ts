@@ -1,9 +1,11 @@
 /**
  * The nightly robot run: AI-vs-AI games across the selectable decks, looking
  * for the failures a person notices only by luck -- the engine throwing, a
- * position with no legal action, a game that never ends. Each problem game is
- * written as a match file the app's "Load match" reads, so it replays to the
- * exact move that went wrong, and the run ends with a short Markdown report.
+ * position with no legal action, a game that never ends -- while the judge
+ * (tools/judge) checks every move against the official rules and card text.
+ * Each problem game is written as a match file the app's "Load match" reads, so
+ * it replays to the exact move that went wrong, and the run ends with a short
+ * Markdown report.
  *
  *   pnpm soak --games 200 --seed 2026-12-22 --out soak-report
  *
@@ -23,6 +25,8 @@ import { SELECTABLE_DECK_IDS, resolveMatchDecks } from "@one-piece-sim/decks";
 import type { GameObservation, PlayerId } from "@one-piece-sim/protocol";
 import { createRulesAgent } from "../packages/cli/src/agent-factory.js";
 import type { MatchConfig } from "../packages/web/src/controller.js";
+import { Judge, type Ruling } from "./judge/judge.js";
+import { loadCardReference } from "./judge/official-cards.js";
 
 const args = process.argv.slice(2);
 
@@ -48,7 +52,9 @@ type ProblemKind =
   | "no legal action"
   | "stalled"
   | "broken game state"
-  | "cards lost or gained";
+  | "cards lost or gained"
+  | "illegal play"
+  | "judge error";
 interface Problem {
   kind: ProblemKind;
   game: number;
@@ -87,6 +93,11 @@ function pairingStream(text: string): () => number {
 const decks = [...SELECTABLE_DECK_IDS];
 const next = pairingStream(seed);
 const problems: Problem[] = [];
+const reference = loadCardReference();
+/** Every distinct ruling of the run: the first of its kind, and its games. */
+const rulings = new Map<string, { first: Ruling; games: number }>();
+/** Timed card text by how often it came up and how often it did anything. */
+const timings = new Map<string, { seen: number; acted: number }>();
 const deckStats = new Map<string, { games: number; wins: number }>();
 let finished = 0;
 let firstPlayerWins = 0;
@@ -141,6 +152,29 @@ for (let game = 0; game < games; game += 1) {
     p2: mainCards(startState, "p2"),
   };
   let turnCounted = observation.turn;
+  const judge = new Judge(reference);
+  judge.start(startState);
+  let judged = 0;
+  let before = startState;
+  const heard = new Set<string>();
+  /* One match file per fault and night: the same fault in fifty games is one
+     thing to fix. */
+  const hearRulings = () => {
+    for (const ruling of judge.rulings.slice(judged)) {
+      if (heard.has(ruling.key)) continue;
+      heard.add(ruling.key);
+      const known = rulings.get(ruling.key);
+      if (known) {
+        known.games += 1;
+        continue;
+      }
+      rulings.set(ruling.key, { first: ruling, games: 1 });
+      if (ruling.severity === "illegal")
+        fail("illegal play", `[${ruling.rule}] ${ruling.detail}`);
+    }
+    judged = judge.rulings.length;
+  };
+  hearRulings();
 
   let failed = false;
   while (observation.phase !== "finished") {
@@ -156,6 +190,7 @@ for (let game = 0; game < games; game += 1) {
     }
     const seat = observation.activePlayer;
     const agent = agents[seat];
+    const offered = observation.legalActions;
     let actionId: string;
     try {
       if (acceptsSimulator(agent)) {
@@ -192,6 +227,21 @@ for (let game = 0; game < games; game += 1) {
       failed = true;
       break;
     }
+    try {
+      judge.watch({
+        before,
+        action: offered.find((offer) => offer.actionId === actionId)!,
+        offered,
+        after: state,
+        events: state.events.slice(before.events.length),
+      });
+      hearRulings();
+    } catch (error) {
+      fail("judge error", String(error));
+      failed = true;
+      break;
+    }
+    before = state;
     if (observation.turn !== turnCounted) {
       turnCounted = observation.turn;
       const lost = (["p1", "p2"] as const).find(
@@ -206,6 +256,12 @@ for (let game = 0; game < games; game += 1) {
         break;
       }
     }
+  }
+  for (const [clause, count] of judge.timings) {
+    const total = timings.get(clause) ?? { seen: 0, acted: 0 };
+    total.seen += count.seen;
+    total.acted += count.acted;
+    timings.set(clause, total);
   }
   if (failed || !observation.winner) continue;
 
@@ -257,6 +313,23 @@ const deckRows = [...deckStats.entries()]
     ([deck, entry]) =>
       `| ${deck} | ${entry.games} | ${percent(entry.wins, entry.games)} |`,
   );
+const table = (value: string) => value.replace(/\|/g, "/").slice(0, 160);
+const rulingRows = [...rulings.values()]
+  .sort((a, b) => b.games - a.games)
+  .map(
+    ({ first, games: count }) =>
+      `| ${first.severity === "illegal" ? "Illegal" : "Harmless"} | ${first.rule} | ${count} | ${table(first.detail)} |`,
+  );
+/* Often this is a condition the decks never meet, but it is also what a clause
+   the engine forgot looks like. */
+const SILENT_AFTER = 20;
+const silentRows = [...timings.entries()]
+  .filter(([, count]) => count.acted === 0 && count.seen >= SILENT_AFTER)
+  .sort((a, b) => b[1].seen - a[1].seen)
+  .slice(0, 20)
+  .map(
+    ([clause, count]) => `| ${clause.replace("|", " | ")} | ${count.seen} |`,
+  );
 const report = [
   `# Nightly robot run — ${seed}`,
   "",
@@ -277,8 +350,32 @@ const report = [
         "| --- | --- | --- | --- | --- |",
         ...problems.map(
           (problem, index) =>
-            `| problem-${String(index + 1).padStart(2, "0")}.jsonl | ${problem.kind} | ${problem.config.p1Deck} vs ${problem.config.p2Deck} | ${problem.turn} | ${problem.detail.replace(/\|/g, "/").slice(0, 160)} |`,
+            `| problem-${String(index + 1).padStart(2, "0")}.jsonl | ${problem.kind} | ${problem.config.p1Deck} vs ${problem.config.p2Deck} | ${problem.turn} | ${table(problem.detail)} |`,
         ),
+        "",
+      ]
+    : []),
+  "## The judge",
+  "",
+  reference.hasText
+    ? "Every move was checked against the rules and the official card text."
+    : "The official card text was missing, so moves were checked against the game rules only.",
+  "",
+  ...(rulingRows.length
+    ? [
+        "| Ruling | Rule | Games | First seen |",
+        "| --- | --- | --- | --- |",
+        ...rulingRows,
+        "",
+      ]
+    : []),
+  ...(silentRows.length
+    ? [
+        `Card text that came up ${SILENT_AFTER} times or more and never did anything:`,
+        "",
+        "| Card | Text | Times |",
+        "| --- | --- | --- |",
+        ...silentRows,
         "",
       ]
     : []),

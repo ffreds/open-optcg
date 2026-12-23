@@ -74,3 +74,51 @@ describe("the turn owner outlives the battle that hid it", () => {
     expect(effectiveCost(game.state, "p2", body())).toBe(5);
   });
 });
+
+describe("the Main Phase goes back to the player whose turn it is", () => {
+  it("after the opponent saves a Character from an [On Play] K.O.", () => {
+    const game = table("turn-player-after-replacement")
+      .withHand("p1", [instance("killer", "ST35-001")])
+      .withBoard("p2", [
+        character("koby", "OP15-009"),
+        character("nezumi", "OP15-010"),
+      ])
+      .build();
+
+    game.play({ type: "play-card", cardNumber: "ST35-001" });
+    game.play({ type: "resolve-effect", optionId: "nezumi" });
+    expect(game.player).toBe("p2");
+    game.play({
+      type: "resolve-effect",
+      summary: "Leader takes −2000 to save Nezumi",
+    });
+
+    expect(game.state.pendingEffect ?? null).toBeNull();
+    expect(game.state.turnPlayerId).toBe("p1");
+    expect(game.player).toBe("p1");
+    expect(game.legalActions("p2")).toEqual([]);
+  });
+});
+
+describe("DON!! arrives in its owner's own DON!! Phase", () => {
+  it("leaves the player going second with none on the starting player's first turn", () => {
+    const game = scenario()
+      .seed("second-player-don")
+      .startingPlayer("p1")
+      .keepBothHands()
+      .build();
+    const field = (seat: "p1" | "p2") => {
+      const { activeDon, restedDon, donDeck } = game.state.players[seat];
+      return {
+        field: activeDon.length + restedDon.length,
+        deck: donDeck.length,
+      };
+    };
+
+    expect(field("p1")).toEqual({ field: 1, deck: 9 });
+    expect(field("p2")).toEqual({ field: 0, deck: 10 });
+
+    while (game.state.turn === 1) game.pass();
+    expect(field("p2")).toEqual({ field: 2, deck: 8 });
+  });
+});

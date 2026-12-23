@@ -75,8 +75,7 @@ export function drawForTurn(
   if (!card) {
     if (survivesEmptyDeck(state, playerId)) {
       activateRestedDonForRefresh(player);
-      const donForTurn = state.turn === 2 ? 1 : 2;
-      const given = placeDonForTurn(state, playerId, donForTurn, db);
+      const given = placeDonForTurn(state, playerId, 2, db);
       return [
         ...(refreshed.length === 0
           ? []
@@ -100,8 +99,7 @@ export function drawForTurn(
   }
   player.hand.push(card);
   activateRestedDonForRefresh(player);
-  const donToDraw = state.turn === 2 ? 1 : 2;
-  const given = placeDonForTurn(state, playerId, donToDraw, db);
+  const given = placeDonForTurn(state, playerId, 2, db);
   // Applied after Refresh and DON!! Phase so "start of Main Phase" rests from the full active pool, not just prior-turn rested DON!!.
   const restedAtMain = Math.min(
     player.donRestedAtNextMain ?? 0,
@@ -130,9 +128,7 @@ function placeDonForTurn(
   db: CardDatabase,
 ): PublicEvent[] {
   const player = state.players[playerId];
-  // Both seats start createGame with 1 pre-placed active DON!! (p2's first turn-2 DON!!), so turn 2 discounts it from prior field DON!!.
-  const preplaced = state.turn === 2 ? 1 : 0;
-  const hadDon = fieldDonCount(state, playerId) - preplaced > 0;
+  const hadDon = fieldDonCount(state, playerId) > 0;
   const placed = player.donDeck.splice(0, count);
   const [toLeader, ...rest] = placed;
   if (!toLeader || !hadDon || !donPhaseGivesLeaderDon(state, playerId, db)) {

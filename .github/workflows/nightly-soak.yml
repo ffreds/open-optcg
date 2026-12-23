@@ -1,7 +1,8 @@
 name: Nightly robot run
 
 # AI-vs-AI games across every selectable deck, looking for engine errors,
-# broken game states, positions with no legal move and games that never end.
+# broken game states, positions with no legal move, games that never end, and
+# moves the judge finds illegal under the official rules and card text.
 # The report is the run's summary page; each problem game is in the
 # "soak-report" artifact as a match file the app's "Load match" replays.
 on:
@@ -28,6 +29,11 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      # Bandai's wording, for the judge. Without it the judge still checks the
+      # game rules, and the report says the card text was missing.
+      - name: Fetch the official card text
+        continue-on-error: true
+        run: pnpm assets:download --text-only --output=open-optcg-assets
       - name: Play the games
         id: soak
         run: |

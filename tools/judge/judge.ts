@@ -1399,6 +1399,9 @@ export class Judge {
     const powers = [card.power ?? 0];
     let own = true;
     for (const seat of SEATS) {
+      // A Stage is chosen as a card on the field too, and belongs to its seat
+      // the same way (OP13-098 K.O.s the opponent's Stage).
+      if (before.players[seat].stage?.instanceId === id) own = seat === user;
       const body = before.players[seat].board.find((c) => c.instanceId === id);
       if (!body) continue;
       own = seat === user;
@@ -1620,9 +1623,20 @@ export class Judge {
   /** Whose effect it is: the side that has the source in play or in use. */
   #userOf({ before, action }: DecisionRecord, source: string): PlayerId {
     const pending = before.pendingEffect;
+    // A choice in the middle of a card's chain, made by whoever it asks
+    // (Marco OP16-014 asks its owner which card the opponent's Fire Fist
+    // K.O.s): the effect is still the chain's, and its user is the player the
+    // chain runs for, not the one choosing.
+    const runsFor =
+      pending?.kind === "mechanic-choice"
+        ? (
+            pending.choice as {
+              execution?: { context?: { sourcePlayerId?: PlayerId } };
+            }
+          ).execution?.context?.sourcePlayerId
+        : undefined;
     if (pending?.sourceCardNumber === source) {
-      if (pending.kind === "mechanic-choice" && pending.choice.kind === "cards")
-        return pending.choice.execution.context.sourcePlayerId;
+      if (runsFor) return runsFor;
       if (pending.sourceInstanceId.startsWith("p1")) return "p1";
       if (pending.sourceInstanceId.startsWith("p2")) return "p2";
       return pending.playerId;
@@ -1642,6 +1656,7 @@ export class Judge {
     }
     if (pending?.kind === "mechanic-choice" && pending.activatedBy)
       return pending.activatedBy;
+    if (runsFor) return runsFor;
     for (const seat of SEATS)
       if (
         before.players[seat].leaderCardNumber === source &&
@@ -1789,21 +1804,18 @@ export class Judge {
     extra: number,
     label: string,
   ): void {
-    const sign = extra < 0 ? "-" : "\\+";
-    const sources = this.#fieldTexts(state).filter(({ text }) =>
-      new RegExp(`${sign}\\d+ power|base power`).test(text),
-    );
-    const amounts = sources.flatMap(({ text }) =>
-      [...text.matchAll(new RegExp(`${sign}(\\d+) power`, "g"))].map((match) =>
-        Number(match[1]),
+    // Every standing change on the table, with its sign: a +2000 of one card
+    // and a −1000 of another's aura add up to a +1000 neither explains alone
+    // (OP13-068 under the opponent's OP09-004). Cards print the minus as
+    // U+2212.
+    const texts = this.#fieldTexts(state).map(({ text }) => text);
+    if (texts.some((text) => /base power/.test(text))) return;
+    const amounts = texts.flatMap((text) =>
+      [...text.matchAll(/([+\-\u2212])(\d+) power/g)].map(
+        (match) => (match[1] === "+" ? 1 : -1) * Number(match[2]),
       ),
     );
-    const base = sources.some(({ text }) => /base power/.test(text));
-    if (
-      base ||
-      amounts.some((amount) => amount > 0 && Math.abs(extra) % amount === 0)
-    )
-      return;
+    if (reachable(amounts, extra)) return;
     this.#mismatch(
       "played",
       "2-6-3",
@@ -1899,3 +1911,21 @@ export class Judge {
 }
 
 export { leadingTags, type OfficialCard };
+
+/**
+ * Whether some standing changes, each counted any number of times up to ten
+ * ("for each" texts, and copies of a card on the table), add up to `target`.
+ */
+function reachable(amounts: readonly number[], target: number): boolean {
+  let sums = new Set([0]);
+  for (const amount of new Set(amounts)) {
+    if (amount === 0) continue;
+    const next = new Set(sums);
+    for (const sum of sums)
+      for (let times = 1; times <= 10; times += 1)
+        next.add(sum + amount * times);
+    sums = next;
+    if (sums.has(target)) return true;
+  }
+  return sums.has(target);
+}

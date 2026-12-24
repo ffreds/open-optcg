@@ -135,6 +135,112 @@ describe("the judge accepts legal play", () => {
   });
 });
 
+/**
+ * Legal plays from the nightly robot run of 2026-12-24 that the judge called
+ * illegal. Each card's words here are only the phrase the judge reads.
+ */
+describe("the judge accepts legal play it once misread", () => {
+  it("a K.O. of the opponent's Stage, which is not the player's own (OP13-098)", () => {
+    const game = table("judge-opponent-stage")
+      .withLeader("p1", "OP13-079")
+      .withDon("p1", { active: 3 })
+      .withHand("p1", [instance("never", "OP13-098")])
+      .withStage("p2", instance("throne", "OP13-099"))
+      .build();
+    game.play({ type: "activate-main", sourceCardNumber: "OP13-098" });
+    const cards = reference({
+      "OP13-098": {
+        effect: "K.O. up to 1 of your opponent's Stages with a cost of 7.",
+      },
+    });
+    expect(
+      judge(game, { summary: "Choose The Empty Throne" }, undefined, cards),
+    ).toEqual([]);
+  });
+
+  it("Marco's own player choosing which card the opponent's Fire Fist K.O.s (OP15-020, OP16-014)", () => {
+    const game = table("judge-fire-fist-marco")
+      .withDon("p1", { active: 8 })
+      .withHand("p1", [
+        instance("fist", "OP15-020"),
+        instance("spare-a", "ST31-002"),
+        instance("spare-b", "ST31-002"),
+      ])
+      .withBoard("p2", [character("marco", "OP16-014")])
+      .build();
+    game.play({ type: "activate-main", sourceCardNumber: "OP15-020" });
+    game.play({ summary: "Choose Marco" });
+    game.play({ summary: "Activate Fire Fist [OP15-020] [Main]" });
+    game.play({ type: "resolve-effect", optionId: "spare-a" });
+    game.play({ type: "resolve-effect", optionId: "spare-b" });
+    game.play({ summary: "Choose Marco" });
+    expect(game.state.activePlayer).toBe("p2");
+    const cards = reference({
+      "OP15-020": {
+        effect:
+          "K.O. up to 1 of your opponent's Characters with 0 power or less.",
+      },
+    });
+    expect(judge(game, { summary: "K.O. Marco" }, undefined, cards)).toEqual(
+      [],
+    );
+  });
+
+  it("a Prisoner blocking with Buggy's [Blocker] after Buggy has gone (OP16-048)", () => {
+    const game = table("judge-blocker-outlasts-buggy")
+      .withBoard("p1", [
+        character("first", "EB04-007"),
+        character("second", "EB04-007"),
+      ])
+      .withBoard("p2", [
+        character("buggy", "OP16-048", { rested: true }),
+        character("prisoner", "OP16-042"),
+      ])
+      .build();
+    game.play({
+      type: "attack",
+      attackerInstanceId: "first",
+      targetInstanceId: "buggy",
+    });
+    game.play({ type: "resolve-effect", optionId: "prisoner" });
+    game.pass();
+    game.pass();
+    game.play({ type: "attack", attackerInstanceId: "second" });
+    expect(
+      judge(game, { type: "block", blockerInstanceId: "prisoner" }),
+    ).toEqual([]);
+  });
+
+  it("a Character's own +2000 and the opponent's −1000 aura together (OP13-068, OP09-004)", () => {
+    const game = table("judge-power-sum")
+      .withDon("p2", { rested: 8 })
+      .withBoard("p1", [
+        character("shanks", "OP09-004"),
+        character("attacker", "EB04-007"),
+      ])
+      .withBoard("p2", [character("bullet", "OP13-068", { rested: true })])
+      .build();
+    game.play({
+      type: "attack",
+      attackerInstanceId: "attacker",
+      targetInstanceId: "bullet",
+    });
+    game.pass();
+    const cards = reference({
+      "OP13-068": { effect: "With 8 DON!! this gains +2000 power." },
+      "OP09-004": { effect: "Opponent's Characters get \u22121000 power." },
+    });
+    expect(
+      judge(
+        game,
+        (action) => /^Resolve battle/.test(action.summary),
+        undefined,
+        cards,
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("the judge flags planted illegal moves", () => {
   const playing = (seed: string) =>
     table(seed)

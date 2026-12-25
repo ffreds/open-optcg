@@ -277,7 +277,7 @@ export const op14BattleMechanics: SetMechanics = {
                     kind: "swap-base-power",
                     first: "op14-law009-leader",
                     second: "op14-law009-body",
-                    scope: "turn",
+                    scope: "battle",
                   },
                 },
               },

@@ -4,7 +4,7 @@ import {
   replacementCoveredTargets,
   replacementCostEffect,
 } from "../replacement-eligibility.js";
-import { type CardInstance, forgetOncePerTurnUses } from "../model.js";
+import { type CardInstance, forgetEarlierCopy } from "../model.js";
 import { searchRevealIsPublic } from "../queries.js";
 import { knockOut } from "../removal.js";
 import {
@@ -77,7 +77,7 @@ export const zonesHandlers: {
               instanceId: execution.context.source.instanceId,
               cardNumber: execution.context.source.cardNumber,
             };
-        forgetOncePerTurnUses(state, card.instanceId);
+        forgetEarlierCopy(state, card.instanceId);
         player.stage = {
           instanceId: card.instanceId,
           cardNumber: card.cardNumber,

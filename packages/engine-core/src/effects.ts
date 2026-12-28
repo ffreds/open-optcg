@@ -16,7 +16,7 @@ import {
   type MechanicPendingChoice,
 } from "./mechanics.js";
 import {
-  forgetOncePerTurnUses,
+  forgetEarlierCopy,
   type CardInstance,
   type GameState,
   type PendingEffect,
@@ -89,7 +89,7 @@ export function placeCharacter(
       events: [],
     };
   }
-  forgetOncePerTurnUses(state, card.instanceId);
+  forgetEarlierCopy(state, card.instanceId);
   player.board.push({
     ...card,
     rested,

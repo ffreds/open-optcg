@@ -7,7 +7,7 @@ import {
   type BoardCard,
   type CardInstance,
   type GameState,
-  forgetOncePerTurnUses,
+  forgetEarlierCopy,
 } from "../model.js";
 
 import {
@@ -443,7 +443,7 @@ export function playOntoBoard(
   const player = state.players[playerId];
   const located = findCardZone(state, instanceId);
   if (!located && instanceId === context.source.instanceId) {
-    forgetOncePerTurnUses(state, context.source.instanceId);
+    forgetEarlierCopy(state, context.source.instanceId);
     player.board.push({
       instanceId: context.source.instanceId,
       cardNumber: context.source.cardNumber,
@@ -474,7 +474,7 @@ export function playOntoBoard(
   const { card, playerId: ownerId, zone: from } = removeCard(state, instanceId);
   if (ownerId !== playerId)
     throw new Error(`INVALID_PLAY_OWNER: ${instanceId}`);
-  forgetOncePerTurnUses(state, card.instanceId);
+  forgetEarlierCopy(state, card.instanceId);
   player.board.push({
     instanceId: card.instanceId,
     cardNumber: card.cardNumber,

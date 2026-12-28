@@ -635,13 +635,18 @@ export type PendingEffect =
       resumePlayerId: PlayerId;
     };
 
-export function forgetOncePerTurnUses(
-  state: GameState,
-  instanceId: string,
-): void {
+// CR 3-1-6: a card that leaves the field comes back as a new card, so a card entering the field keeps nothing its earlier copy had, including its [Once Per Turn] uses and any negation of its effects.
+export function forgetEarlierCopy(state: GameState, instanceId: string): void {
   state.oncePerTurn = state.oncePerTurn.filter(
     (key) => !key.split(":").includes(instanceId),
   );
+  if (!state.negatedEffects) return;
+  const kept = state.negatedEffects.filter(
+    (entry) => entry.instanceId !== instanceId,
+  );
+  // Omitted rather than [] when empty, so the state hash matches a game where negation never occurred.
+  if (kept.length === 0) delete state.negatedEffects;
+  else state.negatedEffects = kept;
 }
 
 // Displaced pending effects can still hold revealed cards in no zone; state readers must walk the full chain or those cards vanish.

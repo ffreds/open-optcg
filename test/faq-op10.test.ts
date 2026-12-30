@@ -695,6 +695,33 @@ describe("OP10-058 Rebecca", () => {
     expect(game.state.pendingEffect?.sourceCardNumber).toBe("OP10-043");
     expect(effectOptions(game)).toEqual(["apply", "skip"]);
   });
+
+  it("plays the second Character too when the first one also needs room made", () => {
+    const game = rebecca(
+      "op10-058-both-need-room",
+      [
+        character("a", "FIX-001"),
+        character("b", "FIX-001"),
+        character("c", "FIX-001"),
+        character("d", "FIX-001"),
+      ],
+      [instance("cub", "OP10-044"), instance("moocy", "OP10-043")],
+    );
+    game.play({ type: "play-card", cardNumber: "OP10-058" });
+    game.play({ type: "resolve-effect", optionId: "cub" });
+    game.play({ type: "resolve-effect", optionId: "moocy" });
+    game.play({ type: "resolve-effect", optionId: "cub" });
+    game.play({ type: "resolve-effect", optionId: "a" });
+    game.play({ type: "resolve-effect", optionId: "b" });
+
+    expect(ids(game.state.players.p1.board)).toEqual([
+      "c",
+      "d",
+      "rebecca",
+      "cub",
+      "moocy",
+    ]);
+  });
 });
 
 it("OP10-067#1: with no Event recovered, a DON!! is still set active", () => {

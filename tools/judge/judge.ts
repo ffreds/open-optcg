@@ -390,7 +390,8 @@ export class Judge {
         const attackerCard = this.#fieldCard(state, attack.attackerInstanceId);
         if (
           attackerCard &&
-          hasPrintedKeyword(this.#cards.get(attackerCard), "Unblockable")
+          hasPrintedKeyword(this.#cards.get(attackerCard), "Unblockable") &&
+          !this.#negated(state, attack.attackerInstanceId)
         )
           this.#rule(
             "illegal",

@@ -241,6 +241,92 @@ describe("the judge accepts legal play it once misread", () => {
   });
 });
 
+/**
+ * Legal plays from the nightly robot run of 2026-12-30 that the judge called
+ * illegal.
+ */
+describe("the judge reads a switched-off keyword and a second named pick", () => {
+  it("a block against [Unblockable] once that attacker's effects are negated (OP16-032, OP16-119)", () => {
+    const game = table("judge-negated-unblockable")
+      .withLeader("p1", "OP16-022")
+      .withBoard("p1", [
+        character("hancock", "OP16-032", { playedTurn: 1 }),
+        character("brook", "OP15-032", { playedTurn: 1 }),
+      ])
+      .withBoard("p2", [character("guard", "OP16-088")])
+      .withLife("p2", [
+        instance("teach", "OP16-119"),
+        instance("spare", "ST32-004"),
+      ])
+      .build();
+    game.play({
+      type: "attack",
+      attackerInstanceId: "hancock",
+      targetInstanceId: "p2-leader",
+    });
+    while (game.state.phase === "block" || game.state.phase === "counter")
+      game.pass();
+    while (game.state.activePlayer === "p2") {
+      const options = game.legalActions();
+      game.submit(
+        options.find((action) =>
+          /Activate Trigger|Choose Boa Hancock/.test(action.summary),
+        ) ??
+          options.find((action) => action.type === "resolve-effect") ??
+          options[0]!,
+      );
+    }
+    game.play({ type: "activate-main", sourceInstanceId: "brook" });
+    game.play({ summary: "Choose Boa Hancock" });
+    game.play({
+      type: "attack",
+      attackerInstanceId: "hancock",
+      targetInstanceId: "p2-leader",
+    });
+    const cards = reference({
+      "OP16-032": { effect: "[Unblockable]" },
+      "OP16-088": { effect: "[Blocker]" },
+    });
+    expect(
+      judge(
+        game,
+        { type: "block", blockerInstanceId: "guard" },
+        undefined,
+        cards,
+      ),
+    ).toEqual([]);
+  });
+
+  it("Koala playing the [Nico Robin] its text names beside the Revolutionary Army pick (EB03-042, OP12-087)", () => {
+    const game = table("judge-koala-robin")
+      .withBoard("p1", [character("attacker", "OP16-108", { playedTurn: 1 })])
+      .withBoard("p2", [character("koala", "EB03-042", { rested: true })])
+      .withTrash("p2", [instance("robin", "OP12-087")])
+      .build();
+    game.play({
+      type: "attack",
+      attackerInstanceId: "attacker",
+      targetInstanceId: "koala",
+    });
+    while (game.state.phase === "block" || game.state.phase === "counter")
+      game.pass();
+    const cards = reference({
+      "EB03-042": {
+        effect:
+          "[On K.O.] Play up to 1 {Revolutionary Army} type Character card with a cost of 6 or less other than [Koala] or up to 1 [Nico Robin] with a cost of 6 or less from your trash.",
+      },
+    });
+    expect(
+      judge(
+        game,
+        { type: "resolve-effect", optionId: "robin" },
+        undefined,
+        cards,
+      ),
+    ).toEqual([]);
+  });
+});
+
 describe("the judge flags planted illegal moves", () => {
   const playing = (seed: string) =>
     table(seed)

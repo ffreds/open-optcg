@@ -111,7 +111,9 @@ export function sentenceAllows(
 ): string | true | undefined {
   const text = selection(sentence);
   if (!VERBS[verb].test(text)) return undefined;
-  const chosen = text.replace(/other than[^,.]*/g, "");
+  // "other than [X]" ends where a second choice ("or up to 1 [Y]") begins: Koala [EB03-042] excludes itself but names Nico Robin as the other pick.
+  const exclusions = text.match(/other than(?:(?! or up to )[^,.])*/g) ?? [];
+  const chosen = exclusions.reduce((rest, cut) => rest.replace(cut, ""), text);
   if (
     /equal to|the revealed cards?|for (?:each|every)|the same|\bor less than\b/.test(
       text,
@@ -184,11 +186,9 @@ export function sentenceAllows(
     if (!fits)
       return `it is not one of ${[...names, ...types, ...partial].join(", ")}`;
   }
-  const banned = [
-    ...(/other than((?:[^,.]*?\[[^\]]+\])+)/.exec(text)?.[1] ?? "").matchAll(
-      /\[([^\]]+)\]/g,
-    ),
-  ].map((match) => match[1]!);
+  const banned = [...exclusions.join(" ").matchAll(/\[([^\]]+)\]/g)].map(
+    (match) => match[1]!,
+  );
   if (verb !== "rest" && banned.includes(target.card.name))
     return `the card excludes [${target.card.name}]`;
   return true;

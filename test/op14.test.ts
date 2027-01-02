@@ -300,7 +300,7 @@ describe("OP14-009 Trafalgar Law", () => {
     expect(hasKeyword(game.state, "p1", "law", "Rush")).toBe(true);
   });
 
-  it("swaps the Leader's base power with its own for the turn", () => {
+  it("swaps the Leader's base power with its own for the battle", () => {
     const game = table("op14-009-swap")
       .withBoard("p1", [character("law", "OP14-009")])
       .withBoard("p2", [character("killer", "ST32-002")])
@@ -323,8 +323,8 @@ describe("OP14-009 Trafalgar Law", () => {
     expect(currentPower(game.state, "p1", "law")).toBe(5000);
   });
 
-  it("keeps both sides of the Roger swap until the turn ends", () => {
-    const game = table("op14-009-turn-scope")
+  it("returns both sides of the Roger swap when the battle ends", () => {
+    const game = table("op14-009-battle-scope")
       .withBoard("p1", [
         character("law", "OP14-009"),
         character("roger", "OP09-118"),
@@ -361,10 +361,12 @@ describe("OP14-009 Trafalgar Law", () => {
         sourceCardNumber: "OP14-009",
       }),
     ]);
-    declineDefence(game);
-
     expect(currentPower(game.state, "p1", "p1-leader")).toBe(13000);
     expect(currentPower(game.state, "p1", "roger")).toBe(5000);
+    declineDefence(game);
+
+    expect(currentPower(game.state, "p1", "p1-leader")).toBe(5000);
+    expect(currentPower(game.state, "p1", "roger")).toBe(13000);
   });
 
   it("is not offered with fewer than two cards to trash", () => {

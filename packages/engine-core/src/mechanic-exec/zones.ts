@@ -58,7 +58,7 @@ export const zonesHandlers: {
     ) {
       return null;
     }
-    for (const instanceId of instanceIds) {
+    for (const [index, instanceId] of instanceIds.entries()) {
       if (effectPlayBarredFromHand(state, instanceId, db)) continue;
       if (eventPlay(state, instanceId, db)) continue;
       if (stagePlay(state, instanceId, execution.context, db)) {
@@ -113,6 +113,13 @@ export const zonesHandlers: {
         const ownTrigger =
           !located && instanceId === execution.context.source.instanceId;
         if (!located && !ownTrigger) break;
+        // Making room stops this step for a choice, so the cards after this one are queued to be played once it is settled.
+        const waiting = instanceIds.slice(index + 1);
+        if (waiting.length > 0) {
+          const binding = `${effect.binding}-after-room`;
+          execution.bindings[binding] = waiting;
+          execution.queue.unshift({ ...effect, binding });
+        }
         return {
           kind: "area-replacement",
           execution,
